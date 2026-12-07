@@ -70,11 +70,11 @@ LOG_STACK=single
 LOG_DEPRECATIONS_CHANNEL=null
 LOG_LEVEL=debug
 
-DB_CONNECTION=mariadb
+DB_CONNECTION=pgsql
 DB_HOST=db
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE="${PROJECT_NAME}"
-DB_USERNAME=root
+DB_USERNAME=asiabaut
 DB_PASSWORD="${DB_PASSWORD}"
 
 SESSION_DRIVER=database
@@ -119,7 +119,7 @@ DB_HOST=$(grep DB_HOST /var/www/html/.env | cut -d '=' -f2)
 DB_PORT=$(grep DB_PORT /var/www/html/.env | cut -d '=' -f2)
 
 DB_HOST=${DB_HOST:-db}
-DB_PORT=${DB_PORT:-3306}
+DB_PORT=${DB_PORT:-5432}
 
 echo "⏳ Waiting for database at $DB_HOST:$DB_PORT..."
 

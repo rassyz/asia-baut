@@ -40,18 +40,20 @@ services:
       retries: 3
 
   db:
-    image: mariadb:10.11
+    image: postgres:17
     container_name: asiabaut_db
     ports:
-      - "13306:3306"
+      - "15432:5432"
     environment:
-      MYSQL_DATABASE: asiabaut
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      POSTGRES_DB: asiabaut
+      POSTGRES_USER: asiabaut
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
     volumes:
-      - ./db/conf.d:/etc/mysql/conf.d
-      - ./db/data:/var/lib/mysql
+      - ./db/data-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "pg_isready -U asiabaut -d asiabaut"]
       interval: 10s
       timeout: 5s
       retries: 5
