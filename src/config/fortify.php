@@ -168,7 +168,7 @@ return [
 
     'features' => [
         /* @chisel-registration */
-        Features::registration(),
+        // Registrasi publik DIMATIKAN (Fase 1.3): akun internal hanya dibuatkan Admin.
         /* @end-chisel-registration */
         Features::resetPasswords(),
         /* @chisel-email-verification */

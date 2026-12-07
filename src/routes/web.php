@@ -8,4 +8,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
-require __DIR__.'/settings.php';
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('ping', fn() => 'admin-ok')->name('ping');
+});
+
+Route::middleware(['auth', 'verified', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')->group(function () {
+    Route::get('ping', fn() => 'teknisi-ok')->name('ping');
+});
+
+require __DIR__ . '/settings.php';
