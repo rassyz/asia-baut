@@ -19,8 +19,8 @@
 
                 @if (auth()->user()->isAdmin())
                     <flux:sidebar.group :heading="__('Admin')" class="grid">
-                        <flux:sidebar.item icon="shield-check" :href="route('admin.ping')" :current="request()->routeIs('admin.*')" wire:navigate>
-                            {{ __('Area Admin') }}
+                        <flux:sidebar.item icon="cube" :href="route('admin.products.index')" :current="request()->routeIs('admin.products.*')" wire:navigate>
+                            {{ __('Produk') }}
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif

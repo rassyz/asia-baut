@@ -1,19 +1,37 @@
 <?php
 
+use App\Livewire\Admin\ProductForm;
+use App\Livewire\Admin\ProductIndex;
+use App\Livewire\Admin\ProductShow;
+use App\Models\Product;
+use App\Services\QrCodeService;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
-
-    // Dihapus bersama view-nya setelah validasi desain selesai.
-    Route::view('desain', 'desain')->name('desain');
 });
 
-
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('ping', fn() => 'admin-ok')->name('ping');
+    Route::livewire('products', ProductIndex::class)->name('products.index');
+    Route::livewire('products/create', ProductForm::class)->name('products.create');
+    Route::livewire('products/{product}', ProductShow::class)->name('products.show');
+    Route::livewire('products/{product}/edit', ProductForm::class)->name('products.edit');
+
+    Route::get('products/{product}/qr.png', function (Product $product, QrCodeService $qr) {
+        return response($qr->productPng($product), 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'attachment; filename="qr-' . $product->code . '.png"',
+        ]);
+    })->name('products.qr-png');
+
+    Route::get('products/{product}/print', function (Product $product, QrCodeService $qr) {
+        return view('products.print', [
+            'product' => $product,
+            'svg' => $qr->productSvg($product, 400),
+        ]);
+    })->name('products.print');
 });
 
 Route::middleware(['auth', 'verified', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')->group(function () {

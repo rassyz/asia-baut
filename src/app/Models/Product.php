@@ -8,10 +8,22 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 #[Fillable(['code', 'name', 'brand', 'purchase_date', 'warranty_months', 'qr_token', 'qr_correction_level'])]
 class Product extends Model
 {
+    protected static function booted(): void
+    {
+        // Token QR dibuat otomatis sekali saat produk dibuat; token inilah
+        // identitas permanen produk untuk scan customer (Fase 3.2).
+        static::creating(function (Product $product): void {
+            if (empty($product->qr_token)) {
+                $product->qr_token = Str::random(48);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
