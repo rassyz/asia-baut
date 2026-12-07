@@ -3,6 +3,7 @@
 use App\Livewire\Admin\ProductForm;
 use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductShow;
+use App\Livewire\Public\ClaimForm;
 use App\Livewire\Public\ProductPage;
 use App\Models\Product;
 use App\Services\QrCodeService;
@@ -13,6 +14,7 @@ Route::view('/', 'welcome')->name('home');
 // Halaman publik customer hasil scan QR produk (tanpa login).
 // Token QR pada URL adalah satu-satunya kunci aksesnya.
 Route::livewire('p/{token}', ProductPage::class)->name('produk.show');
+Route::livewire('p/{token}/klaim', ClaimForm::class)->name('produk.klaim');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
