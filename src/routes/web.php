@@ -3,8 +3,10 @@
 use App\Livewire\Admin\ClaimIndex;
 use App\Livewire\Admin\ClaimShow;
 use App\Livewire\Admin\ProductForm;
+use App\Livewire\Admin\ServiceHistory;
 use App\Livewire\Admin\ServiceIndex;
 use App\Livewire\Admin\ServiceShow;
+use App\Livewire\Dashboard;
 use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductShow;
 use App\Livewire\Public\ClaimForm;
@@ -23,10 +25,12 @@ Route::livewire('p/{token}', ProductPage::class)->name('produk.show');
 Route::livewire('p/{token}/klaim', ClaimForm::class)->name('produk.klaim');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('dashboard', Dashboard::class)->name('dashboard');
 });
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::livewire('riwayat', ServiceHistory::class)->name('history');
+
     Route::livewire('services', ServiceIndex::class)->name('services.index');
     Route::livewire('services/{service}', ServiceShow::class)->name('services.show');
 

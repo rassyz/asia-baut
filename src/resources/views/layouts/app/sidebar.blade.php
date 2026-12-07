@@ -28,6 +28,9 @@
                         <flux:sidebar.item icon="queue-list" :href="route('admin.services.index')" :current="request()->routeIs('admin.services.*')" wire:navigate>
                             {{ __('Antrean') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="clock" :href="route('admin.history')" :current="request()->routeIs('admin.history')" wire:navigate>
+                            {{ __('Riwayat') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
 
