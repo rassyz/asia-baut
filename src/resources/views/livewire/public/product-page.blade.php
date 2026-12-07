@@ -48,6 +48,22 @@
         </x-card>
     @endif
 
+    @if ($readyService)
+        <x-card title="Service Selesai — Siap Diambil">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <div><x-status-badge :status="$readyService->status" /></div>
+                    <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                        {{ __('Perbaikan selesai pada :waktu. Silakan ambil barang Anda di toko, atau hubungi kami bila ingin dikirim via ekspedisi.', ['waktu' => $readyService->completed_at?->format('d M Y H:i')]) }}
+                    </p>
+                </div>
+                @if ($readyService->queue_number)
+                    <x-queue-number :number="$readyService->queue_number" />
+                @endif
+            </div>
+        </x-card>
+    @endif
+
     <x-card title="Ajukan Klaim Garansi">
         @if ($product->warrantyIsActive())
             <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Produk Anda bermasalah? Ajukan klaim garansi dengan menyiapkan bukti pembelian (nota / invoice) dan video unboxing bila ada.') }}</p>
@@ -60,7 +76,6 @@
         >
             {{ __('Ajukan Klaim') }}
         </a>
-        <p class="mt-2 text-center text-xs text-zinc-500 dark:text-zinc-400">{{ __('Formulir klaim dibuka pada tahap berikutnya (Fase 3.3).') }}</p>
     </x-card>
 
     <x-card title="Riwayat Service Produk Ini">

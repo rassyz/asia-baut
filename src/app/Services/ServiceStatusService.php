@@ -20,12 +20,16 @@ class ServiceStatusService
         'waiting' => ['progress'],
         'progress' => ['on_hold', 'done'],
         'on_hold' => ['progress', 'done'],
+        'done' => ['picked'],
     ];
+
+    /** Metode pengambilan barang yang sah setelah service selesai. */
+    public const PICKUP_METHODS = ['toko', 'ekspedisi'];
 
     public static function allowedFrom(ServiceStatus $from): array
     {
         return collect(self::TRANSITIONS[$from->value] ?? [])
-            ->map(fn (string $value) => ServiceStatus::from($value))
+            ->map(fn(string $value) => ServiceStatus::from($value))
             ->all();
     }
 
@@ -74,6 +78,45 @@ class ServiceStatusService
                 'changed_by' => $actor->id,
                 'on_behalf_of' => $onBehalfOf?->id,
                 'notes' => $notes,
+            ]);
+
+            return $service;
+        });
+    }
+
+    /**
+     * Serah terima barang ke customer: Done → Picked.
+     *
+     * Metode pengambilan wajib salah satu dari PICKUP_METHODS
+     * ('toko' = diambil langsung di toko, 'ekspedisi' = dikirim).
+     * Mengisi pickup_method + picked_at dan mencatat riwayat.
+     */
+    public function markPicked(Service $service, string $method, User $actor, ?string $notes = null): Service
+    {
+        if (! in_array($method, self::PICKUP_METHODS, true)) {
+            throw new InvalidArgumentException("Metode pengambilan '{$method}' tidak dikenal.");
+        }
+
+        if ($service->status !== ServiceStatus::Done) {
+            throw new InvalidArgumentException('Hanya service berstatus Done yang bisa diserahterimakan.');
+        }
+
+        return DB::transaction(function () use ($service, $method, $actor, $notes) {
+            $service->update([
+                'status' => ServiceStatus::Picked,
+                'pickup_method' => $method,
+                'picked_at' => now(),
+            ]);
+
+            ServiceStatusHistory::create([
+                'service_id' => $service->id,
+                'from_status' => ServiceStatus::Done,
+                'to_status' => ServiceStatus::Picked,
+                'changed_by' => $actor->id,
+                'on_behalf_of' => null,
+                'notes' => $notes ?? ($method === 'toko'
+                    ? 'Barang diambil customer di toko.'
+                    : 'Barang dikirim ke customer via ekspedisi.'),
             ]);
 
             return $service;

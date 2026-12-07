@@ -47,6 +47,16 @@
                                 {{ __('Barang belum diterima di toko.') }}
                             @endif
                         </p>
+                        @if ($service->completed_at)
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('Selesai dikerjakan: :waktu', ['waktu' => $service->completed_at->format('d M Y H:i')]) }}</p>
+                        @endif
+                        @if ($service->picked_at)
+                            <p class="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                                {{ $service->pickup_method === 'ekspedisi'
+                                    ? __('Dikirim via ekspedisi: :waktu', ['waktu' => $service->picked_at->format('d M Y H:i')])
+                                    : __('Diambil di toko: :waktu', ['waktu' => $service->picked_at->format('d M Y H:i')]) }}
+                            </p>
+                        @endif
                     </div>
                     @if ($service->queue_number)
                         <x-queue-number :number="$service->queue_number" />
@@ -61,6 +71,20 @@
                     </div>
                 @endif
             </x-card>
+
+            @if ($service->status->value === 'done')
+                <x-card title="Serah Terima ke Customer">
+                    <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Service sudah selesai dikerjakan. Catat bagaimana barang kembali ke customer:') }}</p>
+                    <div class="mt-4 flex flex-col gap-2">
+                        <flux:button variant="primary" wire:click="markPicked('toko')" wire:confirm="{{ __('Customer mengambil barangnya langsung di toko sekarang?') }}" class="w-full">
+                            {{ __('Diambil di Toko') }}
+                        </flux:button>
+                        <flux:button wire:click="markPicked('ekspedisi')" wire:confirm="{{ __('Barang dikirim ke customer via ekspedisi?') }}" class="w-full">
+                            {{ __('Dikirim via Ekspedisi') }}
+                        </flux:button>
+                    </div>
+                </x-card>
+            @endif
 
             @if (! empty($proxyTargets))
                 <x-card title="Ubah Status atas Nama Teknisi (Proxy)">

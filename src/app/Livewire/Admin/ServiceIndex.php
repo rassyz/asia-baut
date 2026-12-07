@@ -36,6 +36,11 @@ class ServiceIndex extends Component
             ->orderBy('received_at')
             ->get();
 
+        $awaitingPickup = Service::with(['product', 'customer'])
+            ->where('status', 'done')
+            ->orderBy('completed_at')
+            ->get();
+
         $doneToday = Service::with(['product', 'customer'])
             ->whereIn('status', ['done', 'picked'])
             ->whereDate('received_at', today())
@@ -45,6 +50,7 @@ class ServiceIndex extends Component
         return view('livewire.admin.service-index', [
             'awaiting' => $awaiting,
             'queue' => $queue,
+            'awaitingPickup' => $awaitingPickup,
             'doneToday' => $doneToday,
         ]);
     }

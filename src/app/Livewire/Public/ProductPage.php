@@ -32,7 +32,11 @@ class ProductPage extends Component
             'product' => $this->product,
             'services' => $services,
             'activeService' => $services->first(
-                fn ($service) => ! in_array($service->status->value, ['done', 'picked'], true)
+                fn($service) => ! in_array($service->status->value, ['done', 'picked'], true)
+            ),
+            // Service terbaru yang sudah selesai tapi belum diambil customer.
+            'readyService' => $services->first(
+                fn($service) => $service->status->value === 'done'
             ),
         ]);
     }

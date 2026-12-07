@@ -60,6 +60,26 @@
         @endif
     </x-card>
 
+    @if ($awaitingPickup->isNotEmpty())
+        <x-card title="Menunggu Pengambilan">
+            <ul class="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
+                @foreach ($awaitingPickup as $service)
+                    <li class="flex items-center gap-4 py-3">
+                        <x-queue-number :number="$service->queue_number" />
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate font-medium">{{ $service->product->name }}</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                {{ $service->customer->name }} &middot; {{ __('selesai :waktu', ['waktu' => $service->completed_at?->format('d M Y H:i')]) }}
+                            </p>
+                        </div>
+                        <x-status-badge :status="$service->status" />
+                        <flux:button size="sm" :href="route('admin.services.show', $service)" wire:navigate>{{ __('Serah Terima') }}</flux:button>
+                    </li>
+                @endforeach
+            </ul>
+        </x-card>
+    @endif
+
     @if ($doneToday->isNotEmpty())
         <x-card title="Selesai Hari Ini">
             <ul class="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">

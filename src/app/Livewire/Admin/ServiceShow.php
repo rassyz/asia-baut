@@ -67,6 +67,16 @@ class ServiceShow extends Component
         session()->flash('status', 'Status diperbarui atas nama ' . $technician->name . ': ' . $target->label() . '.');
     }
 
+    /** Serah terima barang ke customer (Done → Picked). */
+    public function markPicked(string $method, ServiceStatusService $statuses): void
+    {
+        $statuses->markPicked($this->service, $method, Auth::user());
+        $this->service->refresh();
+        session()->flash('status', $method === 'toko'
+            ? 'Barang sudah diambil customer di toko. Service tuntas.'
+            : 'Barang ditandai dikirim via ekspedisi. Service tuntas.');
+    }
+
     public function render()
     {
         $this->service->load([
@@ -85,8 +95,13 @@ class ServiceShow extends Component
         return view('livewire.admin.service-show', [
             'service' => $this->service,
             'technicians' => User::where('role', UserRole::Teknisi)->orderBy('name')->get(),
+            // Picked tidak lewat proxy: serah terima punya kartu sendiri
+            // karena wajib memilih metode pengambilan.
             'proxyTargets' => $this->service->received_at !== null
-                ? ServiceStatusService::allowedFrom($this->service->status)
+                ? collect(ServiceStatusService::allowedFrom($this->service->status))
+                ->reject(fn(ServiceStatus $s) => $s === ServiceStatus::Picked)
+                ->values()
+                ->all()
                 : [],
         ]);
     }
