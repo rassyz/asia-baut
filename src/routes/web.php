@@ -3,6 +3,8 @@
 use App\Livewire\Admin\ClaimIndex;
 use App\Livewire\Admin\ClaimShow;
 use App\Livewire\Admin\ProductForm;
+use App\Livewire\Admin\ServiceIndex;
+use App\Livewire\Admin\ServiceShow;
 use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductShow;
 use App\Livewire\Public\ClaimForm;
@@ -23,6 +25,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::livewire('services', ServiceIndex::class)->name('services.index');
+    Route::livewire('services/{service}', ServiceShow::class)->name('services.show');
+
     Route::livewire('claims', ClaimIndex::class)->name('claims.index');
     Route::livewire('claims/{claim}', ClaimShow::class)->name('claims.show');
 

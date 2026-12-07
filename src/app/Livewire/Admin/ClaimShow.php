@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\ClaimStatus;
 use App\Models\Service;
 use App\Models\ServiceClaim;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -30,7 +31,7 @@ class ClaimShow extends Component
         DB::transaction(function (): void {
             $this->claim->update([
                 'status' => ClaimStatus::Disetujui,
-                'validated_by' => auth()->id(),
+                'validated_by' => Auth::id(),
                 'validated_at' => now(),
                 'rejection_reason' => null,
             ]);
@@ -58,13 +59,15 @@ class ClaimShow extends Component
 
         $this->validate(
             ['rejection_reason' => ['required', 'string', 'min:5', 'max:500']],
-            ['rejection_reason.required' => 'Alasan penolakan wajib diisi agar customer paham.',
-             'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.'],
+            [
+                'rejection_reason.required' => 'Alasan penolakan wajib diisi agar customer paham.',
+                'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.'
+            ],
         );
 
         $this->claim->update([
             'status' => ClaimStatus::Ditolak,
-            'validated_by' => auth()->id(),
+            'validated_by' => Auth::id(),
             'validated_at' => now(),
             'rejection_reason' => $this->rejection_reason,
         ]);

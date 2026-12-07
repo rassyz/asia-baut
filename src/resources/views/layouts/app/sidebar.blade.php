@@ -25,6 +25,9 @@
                         <flux:sidebar.item icon="clipboard-document-check" :href="route('admin.claims.index')" :current="request()->routeIs('admin.claims.*')" wire:navigate>
                             {{ __('Klaim') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="queue-list" :href="route('admin.services.index')" :current="request()->routeIs('admin.services.*')" wire:navigate>
+                            {{ __('Antrean') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
 
