@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Service;
 use App\Services\QueueService;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -18,7 +19,7 @@ class ServiceIndex extends Component
             return;
         }
 
-        $queue->receive($service, auth()->user());
+        $queue->receive($service, Auth::user());
         session()->flash('status', "Barang diterima. Nomor antrean {$service->refresh()->queue_number} untuk {$service->product->name}.");
     }
 

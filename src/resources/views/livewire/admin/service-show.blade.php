@@ -61,6 +61,29 @@
                     </div>
                 @endif
             </x-card>
+
+            @if (! empty($proxyTargets))
+                <x-card title="Ubah Status atas Nama Teknisi (Proxy)">
+                    <div class="flex flex-col gap-3">
+                        <flux:select wire:model="proxyTechnicianId" :label="__('Teknisi yang diwakilkan')">
+                            <option value="">{{ __('— Pilih teknisi —') }}</option>
+                            @foreach ($technicians as $technician)
+                                <option value="{{ $technician->id }}">{{ $technician->name }}</option>
+                            @endforeach
+                        </flux:select>
+                        @error('proxyTechnicianId') <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+                        <flux:textarea wire:model="proxyNotes" rows="2" :label="__('Catatan (opsional)')" />
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($proxyTargets as $target)
+                                <flux:button variant="primary" wire:click="proxyTransition('{{ $target->value }}')">
+                                    {{ $target->label() }}
+                                </flux:button>
+                            @endforeach
+                        </div>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('Aksi ini tercatat di riwayat sebagai Anda yang menekan, atas nama teknisi yang dipilih.') }}</p>
+                    </div>
+                </x-card>
+            @endif
         </div>
 
         <x-card title="Riwayat Status">

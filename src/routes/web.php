@@ -8,6 +8,8 @@ use App\Livewire\Admin\ServiceShow;
 use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductShow;
 use App\Livewire\Public\ClaimForm;
+use App\Livewire\Teknisi\QueueBoard;
+use App\Livewire\Teknisi\ServiceWork;
 use App\Livewire\Public\ProductPage;
 use App\Models\Product;
 use App\Services\QrCodeService;
@@ -52,7 +54,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 });
 
 Route::middleware(['auth', 'verified', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')->group(function () {
-    Route::get('ping', fn() => 'teknisi-ok')->name('ping');
+    Route::livewire('antrean', QueueBoard::class)->name('queue');
+    Route::livewire('service/{service}', ServiceWork::class)->name('work');
 });
 
 require __DIR__ . '/settings.php';

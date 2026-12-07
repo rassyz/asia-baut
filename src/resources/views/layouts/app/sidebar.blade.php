@@ -33,8 +33,8 @@
 
                 @if (auth()->user()->isTeknisi())
                     <flux:sidebar.group :heading="__('Teknisi')" class="grid">
-                        <flux:sidebar.item icon="wrench-screwdriver" :href="route('teknisi.ping')" :current="request()->routeIs('teknisi.*')" wire:navigate>
-                            {{ __('Area Teknisi') }}
+                        <flux:sidebar.item icon="wrench-screwdriver" :href="route('teknisi.queue')" :current="request()->routeIs('teknisi.*')" wire:navigate>
+                            {{ __('Antrean Saya') }}
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
