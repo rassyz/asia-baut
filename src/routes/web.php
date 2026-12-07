@@ -6,7 +6,11 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    // Dihapus bersama view-nya setelah validasi desain selesai.
+    Route::view('desain', 'desain')->name('desain');
 });
+
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('ping', fn() => 'admin-ok')->name('ping');
