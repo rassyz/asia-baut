@@ -40,3 +40,6 @@ prod/
 # Abaikan semua file di dalam folder nginx/ssl/
 nginx/ssl/*
 !nginx/ssl/.gitkeep
+
+# Design
+DESIGN.md

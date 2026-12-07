@@ -1,5 +1,5 @@
-@import 'tailwindcss';
-@import '../../vendor/livewire/flux/dist/flux.css';
+@import "tailwindcss";
+@import "../../vendor/livewire/flux/dist/flux.css";
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,7 +9,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans:
+        "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -23,21 +26,46 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* Brand Asia Baut (DESIGN.md — Workshop Industrial) */
+    --color-brand: #c2410c;
+    --color-brand-hover: #9a3412;
+    --color-brand-bright: #ea580c;
+    --color-brand-subtle: #fff7ed;
+
+    /* Status service & klaim (DESIGN.md) — pasangan bg/fg selalu dipakai bersama */
+    --color-status-waiting-bg: #e4e4e7;
+    --color-status-waiting-fg: #3f3f46;
+    --color-status-progress-bg: #dbeafe;
+    --color-status-progress-fg: #1e40af;
+    --color-status-on-hold-bg: #fef3c7;
+    --color-status-on-hold-fg: #92400e;
+    --color-status-done-bg: #dcfce7;
+    --color-status-done-fg: #166534;
+    --color-status-picked-bg: #18181b;
+    --color-status-picked-fg: #fafafa;
+    --color-status-pending-bg: #fef3c7;
+    --color-status-pending-fg: #92400e;
+    --color-status-approved-bg: #dcfce7;
+    --color-status-approved-fg: #166534;
+    --color-status-rejected-bg: #fee2e2;
+    --color-status-rejected-fg: #991b1b;
+
+    /* Aksen Flux mengikuti brand: tombol utama, link, toggle, ring fokus */
+    --color-accent: var(--color-brand);
+    --color-accent-content: var(--color-brand-hover);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        /* Mode gelap: oranye lebih terang agar kontras di atas zinc gelap (DESIGN.md) */
+        --color-accent: #f97316;
+        --color-accent-content: #fb923c;
+        --color-accent-foreground: #18181b;
     }
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -52,7 +80,7 @@
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply mb-0! leading-tight!;
 }
 
 input:focus[data-flux-control],
