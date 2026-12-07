@@ -22,6 +22,9 @@
                         <flux:sidebar.item icon="cube" :href="route('admin.products.index')" :current="request()->routeIs('admin.products.*')" wire:navigate>
                             {{ __('Produk') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="clipboard-document-check" :href="route('admin.claims.index')" :current="request()->routeIs('admin.claims.*')" wire:navigate>
+                            {{ __('Klaim') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
 

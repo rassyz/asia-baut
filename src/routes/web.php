@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\Admin\ClaimIndex;
+use App\Livewire\Admin\ClaimShow;
 use App\Livewire\Admin\ProductForm;
 use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductShow;
@@ -21,6 +23,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::livewire('claims', ClaimIndex::class)->name('claims.index');
+    Route::livewire('claims/{claim}', ClaimShow::class)->name('claims.show');
+
     Route::livewire('products', ProductIndex::class)->name('products.index');
     Route::livewire('products/create', ProductForm::class)->name('products.create');
     Route::livewire('products/{product}', ProductShow::class)->name('products.show');
