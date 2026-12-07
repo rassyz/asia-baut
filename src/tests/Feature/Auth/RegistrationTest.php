@@ -3,39 +3,33 @@
 namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
+/**
+ * Sistem ini TIDAK memiliki registrasi publik: akun hanya Admin dan
+ * Teknisi yang dibuat oleh Admin (keputusan desain Fase 1.3, route
+ * register dicabut dari Fortify). Test bawaan starter kit yang
+ * mengharapkan halaman register diganti test yang mengunci perilaku
+ * sebaliknya: register harus tetap tidak tersedia.
+ */
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_registration_screen_is_not_available(): void
     {
-        parent::setUp();
-
-        $this->skipUnlessFortifyHas(Features::registration());
+        $this->get('/register')->assertNotFound();
     }
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_new_users_cannot_register(): void
     {
-        $response = $this->get(route('register'));
-
-        $response->assertOk();
-    }
-
-    public function test_new_users_can_register(): void
-    {
-        $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
-            'email' => 'test@example.com',
+        $this->post('/register', [
+            'name' => 'Orang Asing',
+            'email' => 'asing@example.test',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ]);
+        ])->assertNotFound();
 
-        $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
-
-        $this->assertAuthenticated();
+        $this->assertDatabaseMissing('users', ['email' => 'asing@example.test']);
     }
 }
