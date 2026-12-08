@@ -23,6 +23,8 @@ class ProductShow extends Component
             'product' => $this->product,
             'qrSvg' => $qr->productSvg($this->product),
             'payload' => $qr->payload($this->product),
+            'claims' => $this->product->claims()->latest()->limit(10)->get(),
+            'services' => $this->product->services()->latest()->limit(10)->get(),
         ]);
     }
 }

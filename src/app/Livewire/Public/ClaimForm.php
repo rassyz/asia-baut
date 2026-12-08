@@ -6,6 +6,7 @@ use App\Enums\ClaimStatus;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ServiceClaim;
+use App\Services\QrCodeService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -129,9 +130,10 @@ class ClaimForm extends Component
         $this->submitted = true;
     }
 
-    public function render()
+    public function render(QrCodeService $qr)
     {
         return view('livewire.public.claim-form', [
+            'qrSvg' => $qr->productSvg($this->product),
             'product' => $this->product,
             'warrantyActive' => $this->product->warrantyIsActive(),
         ]);

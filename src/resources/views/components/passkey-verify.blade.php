@@ -1,9 +1,9 @@
 @props([
     'optionsRoute' => 'passkey.login-options',
     'submitRoute' => 'passkey.login',
-    'label' => __('Sign in with a passkey'),
-    'loadingLabel' => __('Authenticating...'),
-    'separator' => __('Or continue with email'),
+    'label' => __('Masuk dengan passkey'),
+    'loadingLabel' => __('Memverifikasi...'),
+    'separator' => __('Atau lanjutkan dengan email'),
 ])
 
 @assets
@@ -26,6 +26,7 @@
         async verify() {
             this.loading = true;
             this.error = null;
+
             try {
                 const response = await window.Passkeys.verify({
                     routes: {
@@ -33,6 +34,7 @@
                         submit: '{{ route($submitRoute) }}',
                     },
                 });
+
                 Livewire.navigate(response.redirect || '/dashboard');
             } catch (e) {
                 if (e.constructor?.name !== 'UserCancelledError') {
@@ -47,26 +49,28 @@
     <template x-if="supported">
         <div>
             <div class="grid gap-2">
-                <flux:button
-                    variant="outline"
-                    icon="finger-print"
-                    class="w-full"
+                <button
+                    type="button"
+                    class="btn btn-dark w-full py-3!"
                     x-on:click="verify()"
                     x-bind:disabled="loading"
                 >
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fingerprint</span>
                     <span x-show="!loading">{{ $label }}</span>
                     <span x-show="loading" x-cloak>{{ $loadingLabel }}</span>
-                </flux:button>
+                </button>
+
                 <p x-show="error" x-text="error" x-cloak
-                   class="text-sm text-center text-red-600 dark:text-red-400"></p>
+                   class="text-center text-body-sm font-medium text-error"></p>
             </div>
 
             <div class="relative my-6">
                 <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
+                    <div class="w-full border-t border-outline-variant"></div>
                 </div>
-                <div class="relative flex justify-center text-xs uppercase">
-                    <span class="px-2 text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900">
+
+                <div class="relative flex justify-center text-label-md uppercase">
+                    <span class="bg-surface-card px-2 text-on-surface-variant">
                         {{ $separator }}
                     </span>
                 </div>

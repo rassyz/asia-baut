@@ -1,64 +1,138 @@
-<div class="flex flex-col gap-4">
-    <div>
-        <a href="{{ route('produk.show', $product->qr_token) }}" class="text-sm font-medium text-brand hover:text-brand-hover">&larr; {{ __('Kembali ke Info Produk') }}</a>
-        <h1 class="mt-2 text-xl font-bold">{{ __('Ajukan Klaim Garansi') }}</h1>
-        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ $product->name }} <span class="font-mono text-[13px]">({{ $product->code }})</span></p>
-    </div>
+<div class="mx-auto max-w-107.5 px-4 pb-10">
+    <header class="flex items-center py-4">
+        <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+            <span class="icon-box size-9 rounded-[10px] bg-primary"><svg viewBox="0 0 24 24" class="size-5 text-white" fill="currentColor" aria-hidden="true"><path d="M12.7 2.3 21 6.6v10.8l-8.3 4.3-8.3-4.3V6.6L12.7 2.3Zm-.7 4.2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+            <span class="font-bold tracking-wide">{{ __('ASIA BAUT') }}</span>
+        </a>
+        <span class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-elevated px-3 py-1.5 text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-amber" aria-hidden="true">receipt_long</span>{{ __('Form Klaim') }}</span>
+    </header>
 
-    @if ($submitted)
-        <x-card>
-            <div class="flex flex-col items-center gap-3 py-4 text-center">
-                <flux:icon icon="check-circle" class="size-12 text-green-600" />
-                <p class="text-lg font-bold">{{ __('Klaim Terkirim') }}</p>
-                <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                    {{ __('Terima kasih. Klaim Anda akan divalidasi oleh admin toko. Setelah disetujui, bawa atau kirim produk Anda ke toko — antrean service dimulai saat produk kami terima secara fisik.') }}
-                </p>
-                <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                    {{ __('Pantau statusnya kapan saja dengan men-scan kembali QR pada produk Anda.') }}
-                </p>
-                <a href="{{ route('produk.show', $product->qr_token) }}" class="mt-2 flex min-h-12 w-full items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
-                    {{ __('Lihat Info Produk') }}
-                </a>
+    <main>
+        @php
+            $sisaBulanKlaim = $warrantyActive ? max(0, (int) now()->diffInMonths($product->warrantyEndsAt())) : 0;
+        @endphp
+
+        <div class="card flex items-center gap-3.5 p-4">
+            <span class="block w-11 flex-none overflow-hidden rounded-xl bg-white p-1 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label="{{ __('QR Code produk ini') }}">{!! $qrSvg !!}</span>
+            <div class="min-w-0">
+                <p class="truncate font-semibold text-body-md">{{ $product->name }} — {{ $product->code }}</p>
+                @if ($warrantyActive)
+                    <span class="badge badge-aktif-solid mt-1">{{ __('Garansi Aktif — Sisa :n bulan', ['n' => $sisaBulanKlaim]) }}</span>
+                @else
+                    <span class="badge badge-habis-solid mt-1">{{ __('Garansi Habis') }}</span>
+                @endif
             </div>
-        </x-card>
-    @elseif (! $warrantyActive)
-        <x-card>
-            <p class="text-sm font-medium text-red-700 dark:text-red-400">
-                {{ __('Masa garansi produk ini sudah berakhir (:tanggal), sehingga klaim garansi tidak dapat diajukan. Silakan hubungi toko untuk opsi service berbayar.', ['tanggal' => $product->warrantyEndsAt()->format('d M Y')]) }}
-            </p>
-        </x-card>
-    @else
-        <x-card>
-            <form wire:submit="submit" class="flex flex-col gap-4">
+        </div>
+
+        <h1 class="mt-5 text-[24px] font-bold">{{ __('Ajukan Klaim Garansi') }}</h1>
+        <p class="mt-1.5 text-body-md leading-relaxed text-on-surface-variant">{{ __('Isi data di bawah ini. Data hanya dipakai Admin untuk validasi garansi.') }}</p>
+
+        @if ($submitted)
+            <div class="card mt-5 p-5">
+                <div class="flex flex-col items-center gap-3 py-2 text-center">
+                    <span class="icon-box ib-green-tint size-14 rounded-full"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span></span>
+                    <p class="text-headline-md font-bold text-success">{{ __('Klaim Terkirim') }}</p>
+                    <p class="text-body-md leading-relaxed text-on-surface-variant">{{ __('Terima kasih. Klaim Anda akan divalidasi oleh admin toko. Setelah disetujui, bawa atau kirim produk Anda ke toko — antrean service dimulai saat produk kami terima secara fisik.') }}</p>
+                    <p class="text-body-md leading-relaxed text-on-surface-variant">{{ __('Pantau statusnya kapan saja dengan men-scan kembali QR pada produk Anda.') }}</p>
+                    <a href="{{ route('produk.show', $product->qr_token) }}" class="btn btn-primary mt-2 w-full py-3!">{{ __('Lihat Info Produk') }}</a>
+                </div>
+            </div>
+        @elseif (! $warrantyActive)
+            <div class="card mt-5 p-5" style="border-color:color-mix(in srgb, var(--color-error) 40%, transparent)">
+                <p class="flex items-start gap-2.5 text-body-md font-medium leading-relaxed text-error">
+                    <span class="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">error</span>
+                    {{ __('Masa garansi produk ini sudah berakhir (:tanggal), sehingga klaim garansi tidak dapat diajukan. Silakan hubungi toko untuk opsi service berbayar.', ['tanggal' => $product->warrantyEndsAt()->format('d M Y')]) }}
+                </p>
+            </div>
+        @else
+            <form wire:submit="submit" class="card mt-5 flex flex-col gap-4 p-5">
                 @error('product')
-                    <p class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:bg-red-950 dark:text-red-300">{{ $message }}</p>
+                    <p class="flex items-center gap-2 rounded-2xl border border-error/60 bg-surface px-4 py-3 text-body-sm font-medium text-error" role="alert"><span class="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">error</span>{{ $message }}</p>
                 @enderror
 
-                <flux:input wire:model="name" :label="__('Nama Anda')" required />
-                <flux:input wire:model="phone" :label="__('Nomor HP / WhatsApp')" :description="__('Dipakai untuk mengenali Anda dan menghubungi Anda soal service ini.')" required />
-                <flux:input wire:model="email" type="email" :label="__('Email (opsional)')" />
-                <flux:textarea wire:model="address" :label="__('Alamat (opsional)')" :description="__('Berguna bila produk dikirim kembali lewat ekspedisi setelah selesai.')" rows="2" />
-                <flux:textarea wire:model="issue_description" :label="__('Keluhan / Kerusakan')" :description="__('Ceritakan masalah produk Anda serinci mungkin.')" rows="4" required />
-                <flux:input wire:model="order_id" :label="__('No. Pesanan / Invoice (bila ada)')" :description="__('Untuk pembelian lewat marketplace. Kosongkan bila beli langsung di toko.')" />
+                <div>
+                    <label for="kf-nama" class="mb-1.5 block text-label-md font-semibold">{{ __('Nama Anda') }} <span class="text-error">*</span></label>
+                    <input id="kf-nama" type="text" wire:model="name" placeholder="{{ __('Nama sesuai nota pembelian') }}" class="input py-2.5! @error('name') input-error @enderror" autocomplete="name">
+                    @error('name') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                </div>
 
                 <div>
-                    <flux:input wire:model="purchase_proof" type="file" :label="__('Bukti Pembelian (wajib)')" :description="__('Foto nota toko atau invoice marketplace. JPG/PNG/WebP/PDF, maks 5 MB.')" required />
-                    <div wire:loading wire:target="purchase_proof" class="mt-1 text-xs text-zinc-500">{{ __('Mengunggah...') }}</div>
+                    <label for="kf-hp" class="mb-1.5 block text-label-md font-semibold">{{ __('Nomor HP / WhatsApp') }} <span class="text-error">*</span></label>
+                    <input id="kf-hp" type="tel" wire:model="phone" placeholder="08xxxxxxxxxx" class="input py-2.5! @error('phone') input-error @enderror" autocomplete="tel">
+                    <p class="mt-1.5 text-label-md text-on-surface-variant">{{ __('Dipakai untuk mengenali Anda dan menghubungi Anda soal service ini.') }}</p>
+                    @error('phone') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="kf-email" class="mb-1.5 block text-label-md font-semibold">{{ __('Email (opsional)') }}</label>
+                    <input id="kf-email" type="email" wire:model="email" placeholder="nama@contoh.com" class="input py-2.5! @error('email') input-error @enderror" autocomplete="email">
+                    @error('email') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="kf-alamat" class="mb-1.5 block text-label-md font-semibold">{{ __('Alamat (opsional)') }}</label>
+                    <textarea id="kf-alamat" rows="2" wire:model="address" placeholder="{{ __('Berguna bila produk dikirim kembali lewat ekspedisi setelah selesai.') }}" class="input @error('address') input-error @enderror"></textarea>
+                    @error('address') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="kf-order" class="mb-1.5 block text-label-md font-semibold">{{ __('ID Pesanan / Nomor Nota') }}</label>
+                    <input id="kf-order" type="text" wire:model="order_id" placeholder="{{ __('Contoh: INV/2026/03/001') }}" class="input py-2.5! @error('order_id') input-error @enderror">
+                    <p class="mt-1.5 text-label-md text-on-surface-variant">{{ __('Untuk pembelian lewat marketplace. Kosongkan bila beli langsung di toko.') }}</p>
+                    @error('order_id') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="kf-keluhan" class="mb-1.5 block text-label-md font-semibold">{{ __('Keluhan / Kerusakan') }} <span class="text-error">*</span></label>
+                    <textarea id="kf-keluhan" rows="3" wire:model="issue_description" placeholder="{{ __('Ceritakan kerusakan produk Anda serinci mungkin...') }}" class="input @error('issue_description') input-error @enderror"></textarea>
+                    @error('issue_description') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <span class="mb-1.5 block text-label-md font-semibold" id="lbl-bukti">{{ __('Bukti Pembelian') }} <span class="text-error">*</span></span>
+                    <label for="kf-bukti" class="block cursor-pointer rounded-2xl border border-dashed border-primary-bright/60 bg-primary-container/40 px-4 py-5 text-center" aria-labelledby="lbl-bukti">
+                        <span class="icon-box ib-orange-tint mx-auto size-11 rounded-full"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">upload_file</span></span>
+                        <span class="mt-2 block font-semibold text-body-md">{{ __('Unggah Bukti Pembelian') }}</span>
+                        <span class="mt-0.5 block text-label-md text-on-surface-variant">{{ __('Foto nota toko / invoice marketplace — JPG/PNG/WebP/PDF, maks. 5 MB') }}</span>
+                        @if ($purchase_proof)
+                            <span class="mt-2 block truncate text-label-md font-semibold text-amber">{{ $purchase_proof->getClientOriginalName() }}</span>
+                        @endif
+                    </label>
+                    <input id="kf-bukti" type="file" wire:model="purchase_proof" class="sr-only" accept=".jpg,.jpeg,.png,.webp,.pdf">
+                    <div wire:loading wire:target="purchase_proof" class="mt-1.5 text-label-md text-on-surface-variant">{{ __('Mengunggah...') }}</div>
+                    @error('purchase_proof') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
                     @if ($purchase_proof && str_starts_with($purchase_proof->getMimeType(), 'image/'))
-                        <img src="{{ $purchase_proof->temporaryUrl() }}" alt="{{ __('Pratinjau bukti pembelian') }}" class="mt-2 max-h-48 rounded-md ring-1 ring-zinc-200" />
+                        <img src="{{ $purchase_proof->temporaryUrl() }}" alt="{{ __('Pratinjau bukti pembelian') }}" class="mt-3 max-h-48 rounded-2xl ring-1 ring-outline-variant">
                     @endif
                 </div>
 
                 <div>
-                    <flux:input wire:model="unboxing_video" type="file" :label="__('Video Unboxing (opsional)')" :description="__('MP4/MOV/WebM, maks 20 MB. Membantu mempercepat validasi.')" />
-                    <div wire:loading wire:target="unboxing_video" class="mt-1 text-xs text-zinc-500">{{ __('Mengunggah...') }}</div>
+                    <span class="mb-1.5 block text-label-md font-semibold" id="lbl-video">{{ __('Video Unboxing') }}</span>
+                    <label for="kf-video" class="block cursor-pointer rounded-2xl border border-dashed border-outline-variant bg-surface px-4 py-5 text-center" aria-labelledby="lbl-video">
+                        <span class="icon-box ib-dark mx-auto size-11 rounded-full"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">videocam</span></span>
+                        <span class="mt-2 block font-semibold text-body-md">{{ __('Unggah Video Unboxing') }}</span>
+                        <span class="mt-0.5 block text-label-md text-on-surface-variant">{{ __('Opsional, membantu validasi — MP4/MOV/WebM, maks. 20 MB') }}</span>
+                        @if ($unboxing_video)
+                            <span class="mt-2 block truncate text-label-md font-semibold text-amber">{{ $unboxing_video->getClientOriginalName() }}</span>
+                        @endif
+                    </label>
+                    <input id="kf-video" type="file" wire:model="unboxing_video" class="sr-only" accept=".mp4,.mov,.webm">
+                    <div wire:loading wire:target="unboxing_video" class="mt-1.5 text-label-md text-on-surface-variant">{{ __('Mengunggah...') }}</div>
+                    @error('unboxing_video') <p class="mt-1.5 text-label-md font-medium text-error">{{ $message }}</p> @enderror
                 </div>
 
-                <flux:button variant="primary" type="submit" class="w-full">
-                    <span wire:loading.remove wire:target="submit">{{ __('Kirim Klaim') }}</span>
+                <div class="info-amber">
+                    <span class="material-symbols-outlined shrink-0 text-[18px] text-amber" aria-hidden="true">info</span>
+                    <p>{{ __('Setelah klaim disetujui, bawa barang ke toko. Nomor antrean baru dibuat saat barang diterima fisik oleh Admin.') }}</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full py-3.5! text-[15px]">
+                    <span wire:loading.remove wire:target="submit" class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>{{ __('Kirim Klaim') }}</span>
                     <span wire:loading wire:target="submit">{{ __('Mengirim...') }}</span>
-                </flux:button>
+                </button>
             </form>
-        </x-card>
-    @endif
+        @endif
+
+        <a href="{{ route('produk.show', $product->qr_token) }}" class="mt-4 block text-center text-body-sm font-medium text-primary-bright">{{ __('← Kembali ke halaman produk') }}</a>
+    </main>
 </div>

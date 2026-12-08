@@ -22,8 +22,9 @@ class ProductIndex extends Component
     public function render()
     {
         $products = Product::query()
-            ->when($this->search !== '', fn ($query) => $query->where(
-                fn ($sub) => $sub
+            ->withCount('services')
+            ->when($this->search !== '', fn($query) => $query->where(
+                fn($sub) => $sub
                     ->where('name', 'ilike', "%{$this->search}%")
                     ->orWhere('code', 'ilike', "%{$this->search}%")
                     ->orWhere('brand', 'ilike', "%{$this->search}%")
@@ -31,6 +32,15 @@ class ProductIndex extends Component
             ->latest()
             ->paginate(10);
 
-        return view('livewire.admin.product-index', ['products' => $products]);
+        // Statistik kartu atas halaman Produk (dihitung dari data nyata).
+        $semuaProduk = Product::query()->select(['purchase_date', 'warranty_months'])->get();
+        $garansiAktif = $semuaProduk->filter(fn(Product $p) => $p->warrantyIsActive())->count();
+
+        return view('livewire.admin.product-index', [
+            'products' => $products,
+            'totalProduk' => $semuaProduk->count(),
+            'garansiAktif' => $garansiAktif,
+            'garansiHabis' => $semuaProduk->count() - $garansiAktif,
+        ]);
     }
 }

@@ -1,56 +1,86 @@
-<div class="flex w-full flex-1 flex-col gap-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <flux:heading size="xl">{{ __('Produk') }}</flux:heading>
-        <flux:button variant="primary" :href="route('admin.products.create')" wire:navigate>{{ __('Tambah Produk') }}</flux:button>
+<div>
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="min-w-52">
+            <h1 class="text-headline-lg font-bold">{{ __('Produk') }}</h1>
+            <p class="mt-0.5 text-body-md text-on-surface-variant">{{ __('Kelola produk terdaftar dan QR Code-nya.') }}</p>
+        </div>
+        <div class="ml-auto flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.products.create') }}" wire:navigate class="btn btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('Tambah Produk') }}</a>
+        </div>
     </div>
 
-    <div class="max-w-sm">
-        <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" :placeholder="__('Cari nama, kode, atau merek...')" />
-    </div>
+    <section class="mt-6 grid grid-cols-1 gap-4 min-[480px]:grid-cols-3" aria-label="{{ __('Statistik produk') }}">
+        <div class="card flex items-center gap-4 p-5">
+            <span class="icon-box ib-orange size-12 shrink-0 rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span>
+            <span><span class="block text-body-sm text-on-surface-variant">{{ __('Total Produk') }}</span><span class="tnum block text-headline-md font-bold">{{ $totalProduk }}</span></span>
+        </div>
+        <div class="card flex items-center gap-4 p-5">
+            <span class="icon-box ib-green-tint size-12 shrink-0 rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span></span>
+            <span><span class="block text-body-sm text-on-surface-variant">{{ __('Garansi Aktif') }}</span><span class="tnum block text-headline-md font-bold">{{ $garansiAktif }}</span></span>
+        </div>
+        <div class="card flex items-center gap-4 p-5">
+            <span class="icon-box ib-red-tint size-12 shrink-0 rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">gpp_bad</span></span>
+            <span><span class="block text-body-sm text-on-surface-variant">{{ __('Garansi Habis') }}</span><span class="tnum block text-headline-md font-bold">{{ $garansiHabis }}</span></span>
+        </div>
+    </section>
 
-    <x-card class="overflow-hidden p-0">
+    <section class="card mt-6 p-6" aria-label="{{ __('Daftar produk') }}">
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div class="flex items-center gap-3">
+                <h2 class="text-title-md font-semibold">{{ __('Daftar Produk') }}</h2>
+                <span class="rounded-full bg-surface-elevated px-3 py-1 text-label-md text-on-surface-variant">{{ __(':count terdaftar', ['count' => $totalProduk]) }}</span>
+            </div>
+            <div class="relative w-full sm:ml-auto sm:max-w-xs">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant" aria-hidden="true">search</span>
+                <label class="sr-only" for="cari-produk">{{ __('Cari produk') }}</label>
+                <input id="cari-produk" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('Cari nama, kode, atau merek...') }}" class="input input-l py-2.5!">
+            </div>
+        </div>
+
         @if ($products->isEmpty())
-            <x-empty-state
-                icon="cube"
-                :title="__('Belum ada produk')"
-                :description="__('Produk yang ditambahkan akan muncul di sini beserta QR-nya.')"
-            />
+            <div class="py-12 text-center">
+                <span class="material-symbols-outlined text-[40px] text-on-surface-variant" aria-hidden="true">inventory_2</span>
+                <p class="mt-3 font-semibold">{{ __('Belum ada produk') }}</p>
+                <p class="mx-auto mt-1 max-w-sm text-body-sm text-on-surface-variant">{{ __('Produk yang ditambahkan akan muncul di sini beserta QR-nya.') }}</p>
+            </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full min-w-180 text-left text-sm">
+                <table class="tbl mt-2 min-w-205">
+                    <caption class="sr-only">{{ __('Daftar produk terdaftar') }}</caption>
                     <thead>
-                        <tr class="border-b border-zinc-200 text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-                            <th class="px-6 py-3 font-semibold">{{ __('Kode') }}</th>
-                            <th class="px-6 py-3 font-semibold">{{ __('Nama') }}</th>
-                            <th class="px-6 py-3 font-semibold">{{ __('Merek') }}</th>
-                            <th class="px-6 py-3 font-semibold">{{ __('Garansi s/d') }}</th>
-                            <th class="px-6 py-3 font-semibold">{{ __('Status Garansi') }}</th>
-                            <th class="px-6 py-3"></th>
+                        <tr>
+                            <th scope="col">{{ __('Kode Produk') }}</th>
+                            <th scope="col">{{ __('Nama Produk') }}</th>
+                            <th scope="col">{{ __('Merek') }}</th>
+                            <th scope="col">{{ __('Tanggal Pembelian') }}</th>
+                            <th scope="col">{{ __('Garansi') }}</th>
+                            <th scope="col">{{ __('Jumlah Service') }}</th>
+                            <th scope="col" class="th-r">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($products as $product)
-                            <tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
-                                <td class="px-6 py-3 font-mono text-[13px]">{{ $product->code }}</td>
-                                <td class="px-6 py-3 font-medium">{{ $product->name }}</td>
-                                <td class="px-6 py-3">{{ $product->brand ?? '-' }}</td>
-                                <td class="px-6 py-3 tabular-nums">{{ $product->warrantyEndsAt()->format('d M Y') }}</td>
-                                <td class="px-6 py-3">
+                            <tr>
+                                <td data-label="{{ __('Kode Produk') }}"><span class="font-semibold">{{ $product->code }}</span></td>
+                                <td data-label="{{ __('Nama Produk') }}"><span class="font-semibold">{{ $product->name }}</span></td>
+                                <td data-label="{{ __('Merek') }}">{{ $product->brand ?? '-' }}</td>
+                                <td data-label="{{ __('Tanggal Pembelian') }}"><span class="tnum text-on-surface-variant">{{ $product->purchase_date->format('d M Y') }}</span></td>
+                                <td data-label="{{ __('Garansi') }}">
                                     @if ($product->warrantyIsActive())
-                                        <span class="inline-flex items-center rounded-full bg-status-done-bg px-2.5 py-1 text-xs font-semibold text-status-done-fg">{{ __('Aktif') }}</span>
+                                        <span class="badge badge-aktif"><span class="dot"></span>{{ __('Aktif') }}</span>
                                     @else
-                                        <span class="inline-flex items-center rounded-full bg-red-700 px-2.5 py-1 text-xs font-semibold text-white">{{ __('Habis') }}</span>
+                                        <span class="badge badge-habis-solid"><span class="dot"></span>{{ __('Habis') }}</span>
                                     @endif
+                                    <span class="tnum mt-1 block text-label-md text-on-surface-variant">{{ __('s/d :tgl', ['tgl' => $product->warrantyEndsAt()->format('d M Y')]) }}</span>
                                 </td>
-                                <td class="px-6 py-3 text-right">
-                                    <flux:button size="sm" :href="route('admin.products.show', $product)" wire:navigate>{{ __('Detail') }}</flux:button>
-                                </td>
+                                <td data-label="{{ __('Jumlah Service') }}"><span class="tnum">{{ $product->services_count }}</span></td>
+                                <td data-label="{{ __('Aksi') }}" class="td-r"><a href="{{ route('admin.products.show', $product) }}" wire:navigate class="btn btn-dark btn-detail btn-sm">{{ __('Detail →') }}</a></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
-            <div class="px-6 py-4">{{ $products->links() }}</div>
+            <div class="mt-4">{{ $products->links('pagination.asia-baut') }}</div>
         @endif
-    </x-card>
+    </section>
 </div>

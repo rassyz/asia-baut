@@ -10,10 +10,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Title('Antrean Saya')]
 class QueueBoard extends Component
 {
+    use WithPagination;
+
     public string $scan = '';
 
     public function scanQr(): void
@@ -91,11 +94,11 @@ class QueueBoard extends Component
             ->where('status', 'waiting')
             ->whereNotNull('received_at')
             ->orderBy('received_at')
-            ->get();
+            ->paginate(10, ['*'], 'menunggu');
 
         $others = Service::with(['product', 'customer', 'technician'])
             ->whereIn('status', ['progress', 'on_hold'])
-            ->where(fn ($q) => $q->whereNull('technician_id')->orWhere('technician_id', '!=', $me))
+            ->where(fn($q) => $q->whereNull('technician_id')->orWhere('technician_id', '!=', $me))
             ->orderBy('received_at')
             ->get();
 

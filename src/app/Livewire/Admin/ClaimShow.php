@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\ClaimStatus;
 use App\Models\Service;
 use App\Models\ServiceClaim;
+use App\Services\QrCodeService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
@@ -76,12 +77,13 @@ class ClaimShow extends Component
         session()->flash('status', 'Klaim ditolak.');
     }
 
-    public function render()
+    public function render(QrCodeService $qr)
     {
         $this->claim->load(['customer', 'product', 'validator', 'service']);
 
         return view('livewire.admin.claim-show', [
             'claim' => $this->claim,
+            'qrSvg' => $qr->productSvg($this->claim->product),
         ]);
     }
 }

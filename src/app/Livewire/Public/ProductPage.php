@@ -3,6 +3,7 @@
 namespace App\Livewire\Public;
 
 use App\Models\Product;
+use App\Services\QrCodeService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -22,13 +23,14 @@ class ProductPage extends Component
             ->firstOrFail();
     }
 
-    public function render()
+    public function render(QrCodeService $qr)
     {
         $services = $this->product->services()
             ->latest('created_at')
             ->get();
 
         return view('livewire.public.product-page', [
+            'qrSvg' => $qr->productSvg($this->product),
             'product' => $this->product,
             'services' => $services,
             'activeService' => $services->first(
