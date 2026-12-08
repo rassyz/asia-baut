@@ -62,5 +62,5 @@ done
 
 echo "[deploy] Status akhir:"
 $COMPOSE ps
-echo "[deploy] Selesai. Verifikasi dari luar: buka https://asiabaut.rassyz.my.id (lihat RUNBOOK-FASE-4.5)."
+echo "[deploy] Selesai. Verifikasi dari luar: buka https://asiabaut.rahulabs.web.id (lihat RUNBOOK-FASE-4.5)."
 echo "[deploy] Log app: $COMPOSE logs -f app"
