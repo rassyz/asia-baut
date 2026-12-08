@@ -137,7 +137,7 @@
                                 <span class="block truncate text-[13px] font-semibold leading-tight">{{ $user->name }}</span>
                                 <span class="block text-[11px] leading-tight text-on-surface-variant">{{ $roleLabel }}</span>
                             </span>
-                            <span class="material-symbols-outlined shrink-0 text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+                            <span class="material-symbols-outlined shrink-0 text-[18px] text-on-surface-variant" aria-hidden="true">expand_less</span>
                         </summary>
                         <div class="absolute bottom-full left-0 right-0 z-50 mb-2 rounded-2xl border border-outline-variant bg-surface-card p-2 shadow-xl shadow-black/40">
                             <div class="flex items-center gap-3 p-2">
