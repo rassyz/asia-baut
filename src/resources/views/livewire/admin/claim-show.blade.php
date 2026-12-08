@@ -4,7 +4,7 @@
         $cst = $claim->status->value;
         $gAktif = $produk->warrantyIsActive();
         $sisaBulan = $gAktif ? (int) now()->diffInMonths($produk->warrantyEndsAt()) : 0;
-        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        $disk = \Illuminate\Support\Facades\Storage::disk('local');
         $proofExists = $claim->purchase_proof_path && $disk->exists($claim->purchase_proof_path);
         $proofIsImage = $proofExists && str_starts_with($disk->mimeType($claim->purchase_proof_path) ?: '', 'image/');
         $proofSize = $proofExists ? $disk->size($claim->purchase_proof_path) : 0;
@@ -58,10 +58,10 @@
 
             <section class="card p-6" aria-label="{{ __('Bukti dari customer') }}">
                 <h2 class="text-title-md font-semibold">{{ __('Bukti dari Customer') }}</h2>
-                <div class="mt-4 grid gap-4 {{ $videoExists ? 'lg:grid-cols-2' : '' }}">
+                <div class="mt-4 grid gap-4 *:min-w-0 lg:grid-cols-2">
                     <div class="inset p-4">
                         @if ($proofIsImage)
-                            <img src="{{ $disk->url($claim->purchase_proof_path) }}" alt="{{ __('Bukti pembelian') }}" class="max-h-64 w-full rounded-xl object-cover">
+                            <img src="{{ route('admin.claims.berkas', [$claim, 'bukti']) }}" alt="{{ __('Bukti pembelian') }}" class="max-h-64 w-full rounded-xl object-cover">
                         @else
                             <div class="flex aspect-4/3 flex-col items-center justify-center gap-2 rounded-xl bg-surface-elevated p-4 text-center">
                                 <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">receipt_long</span>
@@ -69,14 +69,23 @@
                             </div>
                         @endif
                         <p class="mt-3 font-semibold">{{ $proofIsImage ? __('Foto Nota / Invoice') : __('Berkas Bukti Pembelian') }}</p>
-                        <p class="text-body-sm text-on-surface-variant">{{ basename($claim->purchase_proof_path) }} • {{ $ukuran($proofSize) }}</p>
-                        <a href="{{ $disk->url($claim->purchase_proof_path) }}" target="_blank" rel="noopener" class="btn btn-dark btn-sm mt-2"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>{{ __('Lihat Ukuran Penuh') }}</a>
+                        <p class="flex min-w-0 items-baseline gap-2 text-body-sm text-on-surface-variant"><span class="min-w-0 truncate">{{ basename($claim->purchase_proof_path) }}</span><span class="shrink-0">• {{ $ukuran($proofSize) }}</span></p>
+                        <a href="{{ route('admin.claims.berkas', [$claim, 'bukti']) }}" target="_blank" rel="noopener" class="btn btn-dark btn-sm mt-2"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>{{ __('Lihat Ukuran Penuh') }}</a>
                     </div>
                     @if ($videoExists)
                         <div class="inset p-4">
-                            <video controls class="aspect-4/3 w-full rounded-xl bg-surface-elevated" src="{{ $disk->url($claim->unboxing_video_path) }}"></video>
+                            <video controls class="aspect-video w-full rounded-xl bg-surface-elevated object-contain" src="{{ route('admin.claims.berkas', [$claim, 'unboxing']) }}"></video>
                             <p class="mt-3 font-semibold">{{ __('Video Unboxing') }}</p>
-                            <p class="text-body-sm text-on-surface-variant">{{ basename($claim->unboxing_video_path) }} • {{ $ukuran($disk->size($claim->unboxing_video_path)) }}</p>
+                            <p class="flex min-w-0 items-baseline gap-2 text-body-sm text-on-surface-variant"><span class="min-w-0 truncate">{{ basename($claim->unboxing_video_path) }}</span><span class="shrink-0">• {{ $ukuran($disk->size($claim->unboxing_video_path)) }}</span></p>
+                        </div>
+                    @else
+                        <div class="inset p-4">
+                            <div class="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-surface-elevated p-4 text-center">
+                                <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">videocam_off</span>
+                                <span class="text-label-md text-on-surface-variant">{{ __('Tidak ada video unboxing') }}</span>
+                            </div>
+                            <p class="mt-3 font-semibold">{{ __('Video Unboxing') }}</p>
+                            <p class="text-body-sm text-on-surface-variant">{{ __('Customer tidak melampirkan video (opsional).') }}</p>
                         </div>
                     @endif
                 </div>

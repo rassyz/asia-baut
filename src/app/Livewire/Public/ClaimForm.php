@@ -141,8 +141,8 @@ class ClaimForm extends Component
             'product_id' => $this->product->id,
             'issue_description' => $data['issue_description'],
             'order_id' => $data['order_id'] === '' ? null : $data['order_id'],
-            'purchase_proof_path' => $this->purchase_proof->store('klaim/bukti', 'public'),
-            'unboxing_video_path' => $this->unboxing_video?->store('klaim/unboxing', 'public'),
+            'purchase_proof_path' => $this->purchase_proof->store('klaim/bukti'),
+            'unboxing_video_path' => $this->unboxing_video?->store('klaim/unboxing'),
             // status mengikuti bawaan DB: menunggu
         ]);
 

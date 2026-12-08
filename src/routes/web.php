@@ -18,8 +18,10 @@ use App\Livewire\Teknisi\QueueBoard;
 use App\Livewire\Teknisi\ServiceWork;
 use App\Livewire\Public\ProductPage;
 use App\Models\Product;
+use App\Models\ServiceClaim;
 use App\Services\QrCodeService;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -40,6 +42,20 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     Route::livewire('claims', ClaimIndex::class)->name('claims.index');
     Route::livewire('claims/{claim}', ClaimShow::class)->name('claims.show');
+
+    Route::get('claims/{claim}/berkas/{jenis}', function (ServiceClaim $claim, string $jenis) {
+        $path = match ($jenis) {
+            'bukti' => $claim->purchase_proof_path,
+            'unboxing' => $claim->unboxing_video_path,
+            default => null,
+        };
+
+        if (! $path || ! Storage::exists($path)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::path($path));
+    })->name('claims.berkas');
 
     Route::livewire('customers', CustomerIndex::class)->name('customers.index');
     Route::livewire('customers/{customer}', CustomerShow::class)->name('customers.show');
