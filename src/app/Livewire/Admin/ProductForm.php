@@ -29,7 +29,7 @@ class ProductForm extends Component
             $this->name = $product->name;
             $this->brand = $product->brand ?? '';
             $this->code = $product->code;
-            $this->purchase_date = $product->purchase_date->format('Y-m-d');
+            $this->purchase_date = $product->purchase_date?->format('Y-m-d') ?? '';
             $this->warranty_months = $product->warranty_months;
         }
     }
@@ -43,7 +43,9 @@ class ProductForm extends Component
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:255', Rule::unique('products', 'code')->ignore($this->product)],
-            'purchase_date' => ['required', 'date'],
+            // Tanggal pembelian hanya wajib saat mengoreksi produk yang
+            // sudah aktif; produk baru diisi nanti saat aktivasi QR.
+            'purchase_date' => [$this->product?->is_active ? 'required' : 'nullable', 'date'],
             'warranty_months' => ['required', 'integer', 'min:1', 'max:120'],
         ];
     }
@@ -52,6 +54,7 @@ class ProductForm extends Component
     {
         $data = $this->validate();
         $data['brand'] = $data['brand'] === '' ? null : $data['brand'];
+        $data['purchase_date'] = ($data['purchase_date'] ?? '') === '' ? null : $data['purchase_date'];
 
         if ($this->product) {
             $this->product->update($data);

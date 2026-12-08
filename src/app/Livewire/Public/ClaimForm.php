@@ -83,6 +83,13 @@ class ClaimForm extends Component
 
     public function submit(): void
     {
+        // QR yang belum diaktifkan (produk belum terjual) tidak bisa diklaim.
+        if (! $this->product->is_active) {
+            $this->addError('product', 'QR produk ini belum diaktifkan. Aktivasi dilakukan toko saat produk dibeli.');
+
+            return;
+        }
+
         // Klaim hanya untuk produk yang garansinya masih aktif.
         if (! $this->product->warrantyIsActive()) {
             $this->addError('product', 'Masa garansi produk ini sudah berakhir.');

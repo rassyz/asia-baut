@@ -9,7 +9,7 @@
         </div>
     </div>
 
-    <section class="mt-6 grid grid-cols-1 gap-4 min-[480px]:grid-cols-3" aria-label="{{ __('Statistik produk') }}">
+    <section class="mt-6 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Statistik produk') }}">
         <div class="card flex items-center gap-4 p-5">
             <span class="icon-box ib-orange size-12 shrink-0 rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span>
             <span><span class="block text-body-sm text-on-surface-variant">{{ __('Total Produk') }}</span><span class="tnum block text-headline-md font-bold">{{ $totalProduk }}</span></span>
@@ -21,6 +21,10 @@
         <div class="card flex items-center gap-4 p-5">
             <span class="icon-box ib-red-tint size-12 shrink-0 rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">gpp_bad</span></span>
             <span><span class="block text-body-sm text-on-surface-variant">{{ __('Garansi Habis') }}</span><span class="tnum block text-headline-md font-bold">{{ $garansiHabis }}</span></span>
+        </div>
+        <div class="card flex items-center gap-4 p-5">
+            <span class="icon-box ib-amber-tint size-12 shrink-0 rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span></span>
+            <span><span class="block text-body-sm text-on-surface-variant">{{ __('QR Belum Aktif') }}</span><span class="tnum block text-headline-md font-bold">{{ $belumAktif }}</span></span>
         </div>
     </section>
 
@@ -34,6 +38,15 @@
                 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant" aria-hidden="true">search</span>
                 <label class="sr-only" for="cari-produk">{{ __('Cari produk') }}</label>
                 <input id="cari-produk" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('Cari nama, kode, atau merek...') }}" class="input input-l py-2.5!">
+            </div>
+            <div class="relative w-full sm:w-52">
+                <label class="sr-only" for="filter-status-qr">{{ __('Filter status QR') }}</label>
+                <select id="filter-status-qr" wire:model.live="statusFilter" class="input appearance-none py-2.5! pr-11">
+                    <option value="">{{ __('Semua Status QR') }}</option>
+                    <option value="aktif">{{ __('QR Aktif') }}</option>
+                    <option value="nonaktif">{{ __('QR Belum Aktif') }}</option>
+                </select>
+                <span class="material-symbols-outlined pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant" aria-hidden="true">expand_more</span>
             </div>
         </div>
 
@@ -51,6 +64,7 @@
                         <tr>
                             <th scope="col">{{ __('Kode Produk') }}</th>
                             <th scope="col">{{ __('Nama Produk') }}</th>
+                            <th scope="col">{{ __('Status QR') }}</th>
                             <th scope="col">{{ __('Merek') }}</th>
                             <th scope="col">{{ __('Tanggal Pembelian') }}</th>
                             <th scope="col">{{ __('Garansi') }}</th>
@@ -63,15 +77,26 @@
                             <tr>
                                 <td data-label="{{ __('Kode Produk') }}"><span class="font-semibold">{{ $product->code }}</span></td>
                                 <td data-label="{{ __('Nama Produk') }}"><span class="font-semibold">{{ $product->name }}</span></td>
+                                <td data-label="{{ __('Status QR') }}">
+                                    @if ($product->is_active)
+                                        <span class="badge badge-disetujui"><span class="dot"></span>{{ __('Aktif') }}</span>
+                                    @else
+                                        <span class="badge badge-menunggu"><span class="dot"></span>{{ __('Belum Aktif') }}</span>
+                                    @endif
+                                </td>
                                 <td data-label="{{ __('Merek') }}">{{ $product->brand ?? '-' }}</td>
-                                <td data-label="{{ __('Tanggal Pembelian') }}"><span class="tnum text-on-surface-variant">{{ $product->purchase_date->format('d M Y') }}</span></td>
+                                <td data-label="{{ __('Tanggal Pembelian') }}"><span class="tnum text-on-surface-variant">{{ $product->purchase_date?->format('d M Y') ?? '—' }}</span></td>
                                 <td data-label="{{ __('Garansi') }}">
-                                    @if ($product->warrantyIsActive())
+                                    @if (! $product->is_active)
+                                        <span class="badge badge-menunggu"><span class="dot"></span>{{ __('Belum Berjalan') }}</span>
+                                        <span class="mt-1 block text-label-md text-on-surface-variant">{{ __('mulai saat QR diaktifkan') }}</span>
+                                    @elseif ($product->warrantyIsActive())
                                         <span class="badge badge-aktif"><span class="dot"></span>{{ __('Aktif') }}</span>
+                                        <span class="tnum mt-1 block text-label-md text-on-surface-variant">{{ __('s/d :tgl', ['tgl' => $product->warrantyEndsAt()->format('d M Y')]) }}</span>
                                     @else
                                         <span class="badge badge-habis-solid"><span class="dot"></span>{{ __('Habis') }}</span>
+                                        <span class="tnum mt-1 block text-label-md text-on-surface-variant">{{ __('s/d :tgl', ['tgl' => $product->warrantyEndsAt()->format('d M Y')]) }}</span>
                                     @endif
-                                    <span class="tnum mt-1 block text-label-md text-on-surface-variant">{{ __('s/d :tgl', ['tgl' => $product->warrantyEndsAt()->format('d M Y')]) }}</span>
                                 </td>
                                 <td data-label="{{ __('Jumlah Service') }}"><span class="tnum">{{ $product->services_count }}</span></td>
                                 <td data-label="{{ __('Aksi') }}" class="td-r"><a href="{{ route('admin.products.show', $product) }}" wire:navigate class="btn btn-dark btn-detail btn-sm">{{ __('Detail →') }}</a></td>

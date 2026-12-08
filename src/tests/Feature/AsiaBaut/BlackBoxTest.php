@@ -46,6 +46,7 @@ class BlackBoxTest extends TestCase
             'name' => 'Bor Listrik 13mm',
             'brand' => 'Tekiro',
             'purchase_date' => now()->subMonths(2)->toDateString(),
+            'is_active' => true,
             'warranty_months' => 12,
             'qr_correction_level' => 'H',
         ], $attrs));

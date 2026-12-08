@@ -2,15 +2,13 @@
 
 namespace App\Models;
 
-use App\Models\Service;
-use App\Models\ServiceClaim;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['code', 'name', 'brand', 'purchase_date', 'warranty_months', 'qr_token', 'qr_correction_level'])]
+#[Fillable(['code', 'name', 'brand', 'purchase_date', 'warranty_months', 'qr_token', 'qr_correction_level', 'is_active', 'activated_at'])]
 class Product extends Model
 {
     protected static function booted(): void
@@ -29,6 +27,8 @@ class Product extends Model
         return [
             'purchase_date' => 'date',
             'warranty_months' => 'integer',
+            'is_active' => 'boolean',
+            'activated_at' => 'datetime',
         ];
     }
 
@@ -45,8 +45,13 @@ class Product extends Model
     /**
      * Tanggal berakhirnya masa garansi produk ini.
      */
-    public function warrantyEndsAt(): CarbonInterface
+    public function warrantyEndsAt(): ?CarbonInterface
     {
+        // Produk yang belum diaktifkan belum punya tanggal pembelian.
+        if ($this->purchase_date === null) {
+            return null;
+        }
+
         return $this->purchase_date->copy()->addMonths($this->warranty_months);
     }
 
@@ -55,6 +60,12 @@ class Product extends Model
      */
     public function warrantyIsActive(?CarbonInterface $at = null): bool
     {
-        return ($at ?? now())->lessThanOrEqualTo($this->warrantyEndsAt());
+        $endsAt = $this->warrantyEndsAt();
+
+        if ($endsAt === null) {
+            return false;
+        }
+
+        return ($at ?? now())->lessThanOrEqualTo($endsAt);
     }
 }

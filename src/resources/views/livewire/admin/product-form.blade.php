@@ -24,11 +24,18 @@
                 </div>
             </div>
             <div class="grid gap-5 sm:grid-cols-2">
-                <div>
-                    <label for="f-tanggal" class="text-label-md text-on-surface-variant">{{ __('Tanggal pembelian') }}</label>
-                    <input id="f-tanggal" type="date" wire:model="purchase_date" class="input mt-2 @error('purchase_date') input-error @enderror" @error('purchase_date') aria-invalid="true" @enderror>
-                    @error('purchase_date') <p class="mt-2 text-label-md font-medium text-error">{{ $message }}</p> @enderror
-                </div>
+                @if ($product)
+                    <div>
+                        <label for="f-tanggal" class="text-label-md text-on-surface-variant">{{ __('Tanggal pembelian') }}</label>
+                        <input id="f-tanggal" type="date" wire:model="purchase_date" class="input mt-2 @error('purchase_date') input-error @enderror" @error('purchase_date') aria-invalid="true" @enderror>
+                        @error('purchase_date') <p class="mt-2 text-label-md font-medium text-error">{{ $message }}</p> @enderror
+                    </div>
+                @else
+                    <div class="info-amber">
+                        <span class="material-symbols-outlined shrink-0 text-[18px] text-amber" aria-hidden="true">power_settings_new</span>
+                        <p>{{ __('Tanggal pembelian belum diisi — produk lahir sebagai stok dengan QR nonaktif, dan tanggal pembelian diisi saat QR diaktifkan ketika produk terjual.') }}</p>
+                    </div>
+                @endif
                 <div>
                     <label for="f-garansi" class="text-label-md text-on-surface-variant">{{ __('Masa garansi (bulan)') }}</label>
                     <input id="f-garansi" type="number" min="1" max="120" wire:model="warranty_months" class="input mt-2 @error('warranty_months') input-error @enderror" @error('warranty_months') aria-invalid="true" @enderror>

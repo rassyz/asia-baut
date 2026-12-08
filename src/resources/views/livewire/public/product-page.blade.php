@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-107.5x-4 pb-10">
+<div class="mx-auto max-w-107.5 px-4 pb-10">
     <header class="flex items-center py-4">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5">
             <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-9">
@@ -9,12 +9,12 @@
 
     <main>
         @php
-            $aktif = $product->warrantyIsActive();
+            $aktif = $product->is_active && $product->warrantyIsActive();
             $berakhir = $product->warrantyEndsAt();
             $sisaBulan = $aktif ? max(0, (int) now()->diffInMonths($berakhir)) : 0;
-            $totalHari = max(1, $product->purchase_date->diffInDays($berakhir));
+            $totalHari = $berakhir ? max(1, $product->purchase_date->diffInDays($berakhir)) : 1;
             $terpakai = $aktif ? min(100, max(0, (int) round($product->purchase_date->diffInDays(now()) / $totalHari * 100))) : 100;
-            $bulanTerpakai = min($product->warranty_months, (int) $product->purchase_date->diffInMonths(now()));
+            $bulanTerpakai = $product->purchase_date ? min($product->warranty_months, (int) $product->purchase_date->diffInMonths(now())) : 0;
         @endphp
 
         <section class="card p-5" aria-label="{{ __('Informasi produk') }}">
@@ -27,11 +27,24 @@
                 <span class="ml-auto block w-12 flex-none overflow-hidden rounded-xl bg-white p-1 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label="{{ __('QR Code produk ini') }}">{!! $qrSvg !!}</span>
             </div>
             <div class="mt-4 grid grid-cols-2 gap-3">
-                <div class="inset p-3.5"><p class="text-label-sm text-on-surface-variant">{{ __('Tanggal Pembelian') }}</p><p class="tnum mt-0.5 font-semibold">{{ $product->purchase_date->format('d M Y') }}</p></div>
+                <div class="inset p-3.5"><p class="text-label-sm text-on-surface-variant">{{ __('Tanggal Pembelian') }}</p><p class="tnum mt-0.5 font-semibold">{{ $product->purchase_date?->format('d M Y') ?? '—' }}</p></div>
                 <div class="inset p-3.5"><p class="text-label-sm text-on-surface-variant">{{ __('Merek') }}</p><p class="mt-0.5 font-semibold">{{ $product->brand ?? '—' }}</p></div>
             </div>
         </section>
 
+        @unless ($product->is_active)
+            <section class="card mt-4 p-5" aria-label="{{ __('QR belum diaktifkan') }}">
+                <div class="flex items-start gap-3.5">
+                    <span class="icon-box ib-amber-tint size-11 flex-none rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span></span>
+                    <div>
+                        <h2 class="font-bold">{{ __('QR Produk Ini Belum Diaktifkan') }}</h2>
+                        <p class="mt-1 text-body-sm leading-relaxed text-on-surface-variant">{{ __('Aktivasi dilakukan oleh toko saat produk pertama kali dibeli. Setelah aktif, halaman ini menampilkan masa garansi dan Anda dapat mengajukan klaim garansi dari sini.') }}</p>
+                    </div>
+                </div>
+            </section>
+        @endunless
+
+        @if ($product->is_active)
         <section class="card mt-4 p-5" aria-label="{{ __('Garansi') }}">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px] text-amber" aria-hidden="true">verified_user</span>
@@ -54,6 +67,8 @@
                 <p class="mt-3 text-label-md leading-relaxed text-on-surface-variant">{{ __('Klaim garansi dapat diajukan selama masa garansi aktif.') }}</p>
             @endif
         </section>
+
+        @endif
 
         @if ($activeService)
             @php
@@ -122,6 +137,7 @@
             </section>
         @endif
 
+        @if ($product->is_active)
         <section class="card-promo mt-4 p-5" aria-label="{{ __('Ajukan klaim garansi') }}">
             <h2 class="font-bold">{{ __('Perlu Klaim Garansi?') }}</h2>
             @if ($aktif)
@@ -131,6 +147,8 @@
                 <p class="mt-1 text-body-sm font-medium text-error">{{ __('Masa garansi produk ini sudah berakhir, sehingga klaim garansi tidak dapat diajukan. Silakan hubungi toko untuk opsi service berbayar.') }}</p>
             @endif
         </section>
+
+        @endif
 
         <section class="card mt-4 p-5" aria-label="{{ __('Riwayat service produk ini') }}">
             <h2 class="text-title-sm font-semibold">{{ __('Riwayat Service Produk Ini') }}</h2>

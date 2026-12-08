@@ -1,10 +1,10 @@
 <div>
     @php
-        $aktif = $product->warrantyIsActive();
+        $aktif = $product->is_active && $product->warrantyIsActive();
         $akhirGaransi = $product->warrantyEndsAt();
         $sisaBulan = $aktif ? (int) now()->diffInMonths($akhirGaransi) : 0;
-        $totalHari = max(1, $product->purchase_date->diffInDays($akhirGaransi));
-        $terpakai = min($totalHari, $product->purchase_date->diffInDays(now()));
+        $totalHari = $akhirGaransi ? max(1, $product->purchase_date->diffInDays($akhirGaransi)) : 1;
+        $terpakai = $product->purchase_date ? min($totalHari, $product->purchase_date->diffInDays(now())) : 0;
         $persenGaransi = $aktif ? round($terpakai / $totalHari * 100) : 100;
         $ketahanan = ['L' => '±7%', 'M' => '±15%', 'Q' => '±25%', 'H' => '±30%'][$product->qr_correction_level] ?? '±30%';
         $gabungan = $claims->map(fn ($c) => ['jenis' => 'klaim', 'data' => $c])
@@ -18,6 +18,37 @@
     </div>
 
     <x-flash-toast />
+
+    @if ($product->is_active)
+        <section class="card mt-6 flex flex-wrap items-center gap-4 p-6" aria-label="{{ __('Status aktivasi QR') }}">
+            <span class="icon-box ib-green-tint size-12 flex-none rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span></span>
+            <div class="min-w-0">
+                <p class="font-semibold">{{ __('QR Produk Aktif') }}</p>
+                <p class="mt-0.5 text-body-sm text-on-surface-variant">{{ __('Diaktifkan :tanggal', ['tanggal' => $product->activated_at?->format('d M Y') ?? '—']) }} · {{ __('garansi berjalan sejak pembelian :tanggal', ['tanggal' => $product->purchase_date?->format('d M Y') ?? '—']) }}</p>
+            </div>
+            <div class="sm:ml-auto">
+                <x-confirm-action action="deactivate" class="btn btn-dark" title="{{ __('Nonaktifkan QR Produk?') }}" message="{{ __('QR tidak lagi dapat dipakai untuk klaim sampai diaktifkan kembali. Penonaktifan ditolak bila masih ada klaim menunggu atau service berjalan.') }}" confirm-label="{{ __('Ya, Nonaktifkan') }}" icon="power_settings_new">{{ __('Nonaktifkan QR') }}</x-confirm-action>
+            </div>
+        </section>
+    @else
+        <section class="card mt-6 p-6" aria-label="{{ __('Aktivasi QR produk') }}">
+            <div class="flex flex-wrap items-start gap-4">
+                <span class="icon-box ib-amber-tint size-12 flex-none rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span></span>
+                <div class="min-w-52 flex-1">
+                    <p class="font-semibold">{{ __('QR Produk Belum Aktif') }}</p>
+                    <p class="mt-0.5 max-w-xl text-body-sm leading-relaxed text-on-surface-variant">{{ __('Produk ini masih berstatus stok. Aktifkan QR saat produk pertama kali dibeli customer — garansi mulai berjalan dari tanggal pembelian yang diisi.') }}</p>
+                </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-end gap-3">
+                <div class="w-full sm:w-56">
+                    <label for="tanggal-aktivasi" class="mb-1.5 block text-label-lg font-medium">{{ __('Tanggal Pembelian') }}</label>
+                    <input id="tanggal-aktivasi" type="date" wire:model="activationDate" class="input">
+                    @error('activationDate') <p class="mt-1.5 text-body-sm text-error">{{ $message }}</p> @enderror
+                </div>
+                <x-confirm-action action="activate" class="btn btn-primary" title="{{ __('Aktifkan QR Produk?') }}" message="{{ __('Setelah aktif, customer dapat mengajukan klaim garansi dan garansi mulai berjalan dari tanggal pembelian yang dipilih.') }}" confirm-label="{{ __('Ya, Aktifkan') }}" icon="power_settings_new">{{ __('Aktifkan QR') }}</x-confirm-action>
+            </div>
+        </section>
+    @endif
 
     <div class="mt-3 flex flex-wrap items-start gap-4">
         <div>
@@ -51,11 +82,12 @@
                     <div class="inset p-4"><p class="text-label-sm text-on-surface-variant">{{ __('Nama Produk') }}</p><p class="mt-0.5 font-semibold">{{ $product->name }}</p></div>
                     <div class="inset p-4"><p class="text-label-sm text-on-surface-variant">{{ __('Merek') }}</p><p class="mt-0.5 font-semibold">{{ $product->brand ?? '-' }}</p></div>
                     <div class="inset p-4"><p class="text-label-sm text-on-surface-variant">{{ __('Kode Produk') }}</p><p class="mt-0.5 font-semibold text-amber">{{ $product->code }}</p></div>
-                    <div class="inset p-4"><p class="text-label-sm text-on-surface-variant">{{ __('Tanggal Pembelian') }}</p><p class="tnum mt-0.5 font-semibold">{{ $product->purchase_date->format('d M Y') }}</p></div>
+                    <div class="inset p-4"><p class="text-label-sm text-on-surface-variant">{{ __('Tanggal Pembelian') }}</p><p class="tnum mt-0.5 font-semibold">{{ $product->purchase_date?->format('d M Y') ?? '—' }}</p></div>
                     <div class="inset p-4 sm:col-span-2"><p class="text-label-sm text-on-surface-variant">{{ __('Masa Garansi (bulan)') }}</p><p class="tnum mt-0.5 font-semibold">{{ $product->warranty_months }}</p></div>
                 </div>
             </section>
 
+            @if ($product->is_active)
             <section class="card p-6" aria-label="{{ __('Garansi') }}">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 class="text-title-md font-semibold">{{ __('Garansi') }}</h2>
@@ -82,6 +114,7 @@
                     </div>
                 @endunless
             </section>
+            @endif
 
             <section class="card p-6" aria-label="{{ __('Klaim dan service produk ini') }}">
                 <h2 class="text-title-md font-semibold">{{ __('Klaim & Service Produk Ini') }}</h2>

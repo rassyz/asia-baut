@@ -10,13 +10,16 @@
     <main>
         @php
             $sisaBulanKlaim = $warrantyActive ? max(0, (int) now()->diffInMonths($product->warrantyEndsAt())) : 0;
+            $qrAktif = $product->is_active;
         @endphp
 
         <div class="card flex items-center gap-3.5 p-4">
             <span class="block w-11 flex-none overflow-hidden rounded-xl bg-white p-1 [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label="{{ __('QR Code produk ini') }}">{!! $qrSvg !!}</span>
             <div class="min-w-0">
                 <p class="truncate font-semibold text-body-md">{{ $product->name }} — {{ $product->code }}</p>
-                @if ($warrantyActive)
+                @if (! $qrAktif)
+                    <span class="badge badge-menunggu mt-1">{{ __('QR Belum Diaktifkan') }}</span>
+                @elseif ($warrantyActive)
                     <span class="badge badge-aktif-solid mt-1">{{ __('Garansi Aktif — Sisa :n bulan', ['n' => $sisaBulanKlaim]) }}</span>
                 @else
                     <span class="badge badge-habis-solid mt-1">{{ __('Garansi Habis') }}</span>
@@ -24,6 +27,18 @@
             </div>
         </div>
 
+        @if (! $qrAktif)
+            <section class="card mt-5 p-5" aria-label="{{ __('QR belum diaktifkan') }}">
+                <div class="flex items-start gap-3.5">
+                    <span class="icon-box ib-amber-tint size-11 flex-none rounded-2xl"><span class="material-symbols-outlined" aria-hidden="true">power_settings_new</span></span>
+                    <div>
+                        <h1 class="font-bold">{{ __('QR Produk Ini Belum Diaktifkan') }}</h1>
+                        <p class="mt-1 text-body-sm leading-relaxed text-on-surface-variant">{{ __('Klaim garansi baru dapat diajukan setelah toko mengaktifkan QR ini saat produk pertama kali dibeli.') }}</p>
+                        <a href="{{ route('produk.show', $product->qr_token) }}" class="btn btn-dark mt-4">{{ __('← Kembali ke Info Produk') }}</a>
+                    </div>
+                </div>
+            </section>
+        @else
         <h1 class="mt-5 text-[24px] font-bold">{{ __('Ajukan Klaim Garansi') }}</h1>
         <p class="mt-1.5 text-body-md leading-relaxed text-on-surface-variant">{{ __('Isi data di bawah ini. Data hanya dipakai Admin untuk validasi garansi.') }}</p>
 
@@ -134,5 +149,6 @@
         @endif
 
         <a href="{{ route('produk.show', $product->qr_token) }}" class="mt-4 block text-center text-body-sm font-medium text-primary-bright">{{ __('← Kembali ke halaman produk') }}</a>
+        @endif
     </main>
 </div>

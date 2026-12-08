@@ -251,6 +251,8 @@ class AsiaBautDemoSeeder extends Seeder
                 'name' => $name,
                 'brand' => $brand,
                 'purchase_date' => now()->subMonths($bulanLalu)->subDays($i % 20),
+                'is_active' => true,
+                'activated_at' => now()->subMonths($bulanLalu)->subDays($i % 20),
                 'warranty_months' => $garansi[$i % 4],
                 'qr_token' => Str::random(48),
                 'qr_correction_level' => 'H',
