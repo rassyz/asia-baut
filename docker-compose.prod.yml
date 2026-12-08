@@ -1,0 +1,76 @@
+# Compose production Asia Baut — versi ROOT PROYEK.
+# File ini tinggal di ROOT proyek infra di VPS (/opt/apps/asiabaut,
+# sejajar docker-compose.yml dev), BUKAN di dalam src/. Konteks build
+# menunjuk ./src — di sanalah Dockerfile.prod + kode Laravel tinggal.
+#
+# Hanya dua service: app (PHP-FPM) + web (Nginx). Queue & scheduler
+# dari template SENGAJA tidak dipakai: aplikasi ini tidak memiliki
+# job antrean maupun perintah terjadwal, dan RAM VPS dipakai bersama
+# ramz-app + dua stack DB.
+# File ini TIDAK punya "ports:" — satu-satunya pintu masuk adalah
+# Cloudflare Tunnel menuju web-asiabaut:80 lewat network edge.
+# .env production tinggal di src/.env (dibuat HANYA di VPS, chmod 600,
+# tidak pernah di-commit).
+name: asiabaut
+
+x-app-image: &app-image
+  build:
+    context: ./src
+    dockerfile: Dockerfile.prod
+    target: runtime
+  image: asiabaut-app:prod
+
+services:
+  app:
+    <<: *app-image
+    container_name: asiabaut-app
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file:
+      - ./src/.env
+    environment:
+      # HANYA service ini yang boleh menjalankan migration saat start.
+      RUN_MIGRATIONS: "1"
+    volumes:
+      - asiabaut_storage:/var/www/html/storage
+    networks:
+      appnet:
+      backend:
+        aliases:
+          - app-asiabaut
+    # Tidak ada depends_on ke DB: menunggu DB adalah tugas entrypoint prod,
+    # supaya stack app tetap bisa `up` walau stack db-pg direstart terpisah.
+
+  web:
+    build:
+      context: ./src
+      dockerfile: Dockerfile.prod
+      target: web
+    image: asiabaut-web:prod
+    container_name: web-asiabaut
+    restart: unless-stopped
+    mem_limit: 64m
+    volumes:
+      # Read-only: Nginx hanya MEMBACA file untuk /storage/*.
+      - asiabaut_storage:/var/www/html/storage:ro
+    networks:
+      appnet:
+      edge:
+        aliases:
+          - web-asiabaut
+    depends_on:
+      - app
+
+volumes:
+  asiabaut_storage:
+    name: asiabaut_storage
+
+networks:
+  appnet:
+    name: asiabaut-net
+  backend:
+    external: true
+    name: backend
+  edge:
+    external: true
+    name: edge

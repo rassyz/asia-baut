@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# deploy.sh — deploy / update SATU app production (versi ROOT PROYEK,
-# direvisi 13 Nov 2026). File ini tinggal di ROOT proyek infra di VPS
-# (/opt/apps/<slug>) dan dijalankan dari sana; konteks build compose
-# menunjuk ./src, .env production ada di src/.env.
-# Urutan: cek prasyarat -> build image -> up -> tunggu web merespons ->
-# verifikasi lokal lewat container web.
-# TIDAK ada langkah destruktif di sini: tanpa down -v, tanpa migrate:fresh,
-# tanpa menyentuh stack DB / proxy / app lain.
+# deploy.sh — deploy / update Asia Baut production.
+# File ini tinggal di ROOT proyek infra di VPS (/opt/apps/asiabaut)
+# dan dijalankan dari sana; konteks build compose menunjuk ./src,
+# .env production ada di src/.env.
+# Urutan: cek prasyarat -> build image -> up -> tunggu web merespons.
+# TIDAK ada langkah destruktif di sini: tanpa down -v, tanpa
+# migrate:fresh, tanpa menyentuh stack DB / app lain.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -14,7 +13,7 @@ COMPOSE="docker compose -f docker-compose.prod.yml"
 ENV_FILE="src/.env"
 
 if [[ ! -f "$ENV_FILE" ]]; then
-  echo "src/.env tidak ada. Salin dari src/.env.prod.example, isi, lalu chmod 600 src/.env" >&2
+  echo "src/.env tidak ada. Salin dari .env.prod.example, isi, lalu chmod 600 src/.env" >&2
   exit 1
 fi
 
@@ -32,8 +31,8 @@ if [[ ! -d src/public/build ]]; then
   exit 1
 fi
 
-if [[ "$(docker inspect -f '{{.State.Running}}' shared-db 2>/dev/null || true)" != "true" ]]; then
-  echo "shared-db tidak berjalan — nyalakan stack DB dulu (/opt/stacks/db)." >&2
+if [[ "$(docker inspect -f '{{.State.Running}}' db-pg 2>/dev/null || true)" != "true" ]]; then
+  echo "db-pg tidak berjalan — nyalakan stack PostgreSQL dulu (/opt/stacks/db-pg)." >&2
   exit 1
 fi
 
@@ -49,7 +48,7 @@ $COMPOSE up -d
 
 echo "[deploy] Menunggu service web merespons..."
 for i in $(seq 1 30); do
-  if $COMPOSE exec -T web wget -q -O /dev/null http://localhost/ 2>/dev/null; then
+  if $COMPOSE exec -T web wget -q -O /dev/null http://127.0.0.1/ 2>/dev/null; then
     echo "[deploy] Web lokal merespons."
     break
   fi
@@ -63,5 +62,5 @@ done
 
 echo "[deploy] Status akhir:"
 $COMPOSE ps
-echo "[deploy] Selesai. Verifikasi dari luar: buka https://<domain app ini> (lihat RUNBOOK Tahap 6)."
-echo "[deploy] Log app: $COMPOSE logs -f app queue"
+echo "[deploy] Selesai. Verifikasi dari luar: buka https://asiabaut.rassyz.my.id (lihat RUNBOOK-FASE-4.5)."
+echo "[deploy] Log app: $COMPOSE logs -f app"
