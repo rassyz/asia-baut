@@ -102,7 +102,7 @@
     <h2 class="mt-8 text-title-md font-semibold">{{ __('Menunggu Giliran') }}</h2>
     @if ($waiting->isEmpty())
         <div class="card mt-4 p-6 text-center">
-            <span class="material-symbols-outlined text-[36px] text-on-surface-variant" aria-hidden="true">queue</span>
+            <span class="material-symbols-outlined text-[36px] text-on-surface-variant" aria-hidden="true">hourglass_top</span>
             <p class="mt-2 font-semibold">{{ __('Antrean kosong') }}</p>
             <p class="mx-auto mt-1 max-w-sm text-body-sm text-on-surface-variant">{{ __('Belum ada barang yang menunggu dikerjakan.') }}</p>
         </div>
