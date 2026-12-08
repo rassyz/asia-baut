@@ -1,7 +1,7 @@
 <x-layouts::auth :title="__('Confirm password')">
     <main class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-        <div class="card w-full max-w-105 rounded-[24px]! p-8 text-center">
-            <span class="icon-box mx-auto size-13 rounded-2xl bg-primary"><svg viewBox="0 0 24 24" class="size-7 text-white" fill="currentColor" aria-hidden="true"><path d="M12.7 2.3 21 6.6v10.8l-8.3 4.3-8.3-4.3V6.6L12.7 2.3Zm-.7 4.2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+        <div class="card w-full max-w-105 rounded-3xl! p-8 text-center">
+            <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="mx-auto size-13">
             <h1 class="mt-4 text-[22px] font-bold">{{ __('Konfirmasi Kata Sandi') }}</h1>
             <p class="mt-1 text-body-sm leading-relaxed text-on-surface-variant">{{ __('Ini area aman aplikasi. Konfirmasikan kata sandi Anda sebelum melanjutkan.') }}</p>
 

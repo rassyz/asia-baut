@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-107.5 px-4 pb-10">
     <header class="flex items-center py-4">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-            <span class="icon-box size-9 rounded-[10px] bg-primary"><svg viewBox="0 0 24 24" class="size-5 text-white" fill="currentColor" aria-hidden="true"><path d="M12.7 2.3 21 6.6v10.8l-8.3 4.3-8.3-4.3V6.6L12.7 2.3Zm-.7 4.2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+            <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-9">
             <span class="font-bold tracking-wide">{{ __('ASIA BAUT') }}</span>
         </a>
         <span class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-elevated px-3 py-1.5 text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-amber" aria-hidden="true">receipt_long</span>{{ __('Form Klaim') }}</span>

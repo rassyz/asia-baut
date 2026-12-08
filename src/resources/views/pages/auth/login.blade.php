@@ -2,7 +2,7 @@
     <main class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
         <div class="card w-full max-w-120 rounded-3xl! p-10 text-center">
             <a href="{{ route('home') }}" wire:navigate class="group block" aria-label="{{ __('Kembali ke beranda') }}">
-                <span class="icon-box mx-auto size-14 rounded-2xl bg-primary transition group-hover:bg-primary-hover"><svg viewBox="0 0 24 24" class="size-7 text-white" fill="currentColor" aria-hidden="true"><path d="M12.7 2.3 21 6.6v10.8l-8.3 4.3-8.3-4.3V6.6L12.7 2.3Zm-.7 4.2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+                <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="mx-auto size-14 transition group-hover:opacity-90">
                 <span class="mt-4 block text-[22px] font-bold tracking-wide">{{ __('ASIA BAUT') }}</span>
                 <span class="mt-1 block text-body-sm text-on-surface-variant">{{ __('Masuk ke dashboard service perkakas') }}</span>
             </a>
@@ -54,6 +54,7 @@
                 <button type="submit" class="btn btn-primary w-full py-3! text-[15px]" data-test="login-button">{{ __('Masuk') }}</button>
             </form>
         </div>
+        <p class="mt-6 max-w-120 text-center text-body-sm leading-relaxed text-on-surface-variant">{{ __('Customer? Scan QR Code pada produk Anda untuk lacak status service — tanpa akun.') }}</p>
     </main>
 
     <script>

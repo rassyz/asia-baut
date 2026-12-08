@@ -17,7 +17,7 @@
         <header class="sticky top-0 z-50 border-b border-outline-variant bg-surface">
             <div class="mx-auto flex max-w-7xl items-center px-6 pb-4 pt-6">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <span class="icon-box size-10 rounded-full bg-primary"><svg viewBox="0 0 24 24" class="size-5 text-white" fill="currentColor" aria-hidden="true"><path d="M12.7 2.3 21 6.6v10.8l-8.3 4.3-8.3-4.3V6.6L12.7 2.3Zm-.7 4.2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+                <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-10">
                 <span><span class="block text-[15px] font-bold tracking-wide">{{ __('ASIA BAUT') }}</span><span class="block text-[11px] text-on-surface-variant">{{ __('CV Asia Baut') }}</span></span>
             </a>
             <nav class="ml-auto flex items-center gap-8" aria-label="{{ __('Navigasi publik') }}">
@@ -27,7 +27,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" wire:navigate class="btn btn-dark py-2!"><span class="material-symbols-outlined text-[18px] text-amber" aria-hidden="true">dashboard</span>{{ __('Dashboard') }}</a>
                 @else
-                    <a href="{{ route('login') }}" wire:navigate class="btn btn-dark py-2!"><span class="material-symbols-outlined text-[18px] text-amber" aria-hidden="true">login</span>{{ __('Masuk') }}</a>
+                    <a href="{{ route('login') }}" wire:navigate class="btn btn-dark py-2!"><span class="material-symbols-outlined text-[18px] text-amber" aria-hidden="true">login</span>{{ __('Masuk untuk Staf') }}</a>
                 @endauth
             </nav>
             </div>
@@ -42,7 +42,7 @@
                     <div class="mt-7 flex flex-wrap gap-3">
                         <a href="#cara-kerja" class="btn btn-primary px-6! py-3!">{{ __('Cara Kerjanya') }}<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span></a>
                         @guest
-                            <a href="{{ route('login') }}" wire:navigate class="btn btn-outline-amber px-6! py-3!">{{ __('Masuk') }}</a>
+                            <a href="{{ route('login') }}" wire:navigate class="btn btn-outline-amber px-6! py-3!">{{ __('Masuk untuk Staf') }}</a>
                         @endguest
                     </div>
                 </div>
@@ -121,10 +121,10 @@
 
         <footer class="border-t border-outline-variant">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-6 py-6">
-                <span class="icon-box size-9 rounded-full bg-primary"><svg viewBox="0 0 24 24" class="size-5 text-white" fill="currentColor" aria-hidden="true"><path d="M12.7 2.3 21 6.6v10.8l-8.3 4.3-8.3-4.3V6.6L12.7 2.3Zm-.7 4.2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+                <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-9">
                 <div><p class="text-body-md font-semibold">{{ __('ASIA BAUT — CV Asia Baut') }}</p><p class="text-label-md text-on-surface-variant">{{ __('Sistem antrean dan pelacakan status service perkakas') }}</p></div>
                 @guest
-                    <a href="{{ route('login') }}" wire:navigate class="ml-auto text-body-sm text-on-surface-variant hover:text-on-surface">{{ __('Masuk') }}</a>
+                    <a href="{{ route('login') }}" wire:navigate class="ml-auto text-body-sm text-on-surface-variant hover:text-on-surface">{{ __('Masuk untuk Staf') }}</a>
                 @endguest
             </div>
         </footer>

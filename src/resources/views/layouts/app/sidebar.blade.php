@@ -68,14 +68,13 @@
                     $crumbs[] = [$sub, null];
                 }
             }
-            $logoSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" class="size-5" aria-hidden="true"><path d="M12 2.7 20 7.2v9.6L12 21.3 4 16.8V7.2Z"/><circle cx="12" cy="12" r="3.6"/></svg>';
         @endphp
 
         <div class="flex min-h-screen">
             {{-- ===== Sidebar desktop ===== --}}
             <aside class="sidebar sticky top-0 hidden h-screen flex-col border-r border-outline-variant bg-surface-sidebar p-4 md:flex">
                 <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-3 px-2 pt-2">
-                    <span class="icon-box size-10 rounded-xl bg-primary">{!! $logoSvg !!}</span>
+                    <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-10">
                     <span>
                         <span class="block text-[15px] font-bold tracking-wide">ASIA BAUT</span>
                         <span class="block text-[11px] text-on-surface-variant">{{ __('Service Perkakas') }}</span>
@@ -142,7 +141,7 @@
                 {{-- ===== Header mobile ===== --}}
                 <div class="mobile-topbar sticky top-0 z-40 flex-col gap-3 border-b border-outline-variant bg-surface-sidebar px-4 py-3">
                     <div class="flex items-center gap-3">
-                        <span class="icon-box size-9 rounded-lg bg-primary">{!! $logoSvg !!}</span>
+                        <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-9">
                         <span class="text-[15px] font-bold tracking-wide">ASIA BAUT</span>
                         <button type="button" aria-label="{{ __('Appearance — mode terang/gelap') }}" title="{{ __('Appearance — mode terang/gelap') }}" class="theme-toggle ml-auto flex size-10 items-center justify-center rounded-full border border-outline-variant bg-surface-elevated">
                             <span class="icon-sun"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">light_mode</span></span>
