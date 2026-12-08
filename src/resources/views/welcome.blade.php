@@ -27,7 +27,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" wire:navigate class="btn btn-dark py-2!"><span class="material-symbols-outlined text-[18px] text-amber" aria-hidden="true">dashboard</span>{{ __('Dashboard') }}</a>
                 @else
-                    <a href="{{ route('login') }}" wire:navigate class="btn btn-dark py-2!"><span class="material-symbols-outlined text-[18px] text-amber" aria-hidden="true">login</span>{{ __('Masuk untuk Staf') }}</a>
+                    <a href="{{ route('login') }}" wire:navigate class="btn btn-dark py-2!"><span class="material-symbols-outlined text-[18px] text-amber" aria-hidden="true">login</span>{{ __('Masuk') }}</a>
                 @endauth
             </nav>
             </div>
@@ -42,7 +42,7 @@
                     <div class="mt-7 flex flex-wrap gap-3">
                         <a href="#cara-kerja" class="btn btn-primary px-6! py-3!">{{ __('Cara Kerjanya') }}<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span></a>
                         @guest
-                            <a href="{{ route('login') }}" wire:navigate class="btn btn-outline-amber px-6! py-3!">{{ __('Masuk untuk Staf') }}</a>
+                            <a href="{{ route('login') }}" wire:navigate class="btn btn-outline-amber px-6! py-3!">{{ __('Masuk') }}</a>
                         @endguest
                     </div>
                 </div>
@@ -124,7 +124,7 @@
                 <img src="{{ asset('logo-asiabaut.svg') }}" alt="{{ __('Logo Asia Baut') }}" class="size-9">
                 <div><p class="text-body-md font-semibold">{{ __('ASIA BAUT — CV Asia Baut') }}</p><p class="text-label-md text-on-surface-variant">{{ __('Sistem antrean dan pelacakan status service perkakas') }}</p></div>
                 @guest
-                    <a href="{{ route('login') }}" wire:navigate class="ml-auto text-body-sm text-on-surface-variant hover:text-on-surface">{{ __('Masuk untuk Staf') }}</a>
+                    <a href="{{ route('login') }}" wire:navigate class="ml-auto text-body-sm text-on-surface-variant hover:text-on-surface">{{ __('Masuk') }}</a>
                 @endguest
             </div>
         </footer>

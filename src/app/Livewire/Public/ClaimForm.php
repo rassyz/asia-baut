@@ -11,6 +11,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\WithFileUploads;
 
 #[Layout('layouts.public')]
@@ -83,6 +84,17 @@ class ClaimForm extends Component
 
     public function submit(): void
     {
+        // Batas pengajuan per IP + produk: 5 klaim berhasil per jam.
+        // Mencegah spam klaim & penumpukan berkas dari satu token QR.
+        $throttleKey = 'klaim:' . request()->ip() . ':' . $this->product->qr_token;
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $menit = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
+            $this->addError('product', 'Terlalu banyak pengajuan klaim untuk produk ini. Silakan coba lagi dalam ' . $menit . ' menit.');
+
+            return;
+        }
+
         // QR yang belum diaktifkan (produk belum terjual) tidak bisa diklaim.
         if (! $this->product->is_active) {
             $this->addError('product', 'QR produk ini belum diaktifkan. Aktivasi dilakukan toko saat produk dibeli.');
@@ -133,6 +145,8 @@ class ClaimForm extends Component
             'unboxing_video_path' => $this->unboxing_video?->store('klaim/unboxing', 'public'),
             // status mengikuti bawaan DB: menunggu
         ]);
+
+        RateLimiter::hit($throttleKey, 3600);
 
         $this->submitted = true;
     }

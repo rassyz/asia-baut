@@ -54,7 +54,6 @@
                 <button type="submit" class="btn btn-primary w-full py-3! text-[15px]" data-test="login-button">{{ __('Masuk') }}</button>
             </form>
         </div>
-        <p class="mt-6 max-w-120 text-center text-body-sm leading-relaxed text-on-surface-variant">{{ __('Customer? Scan QR Code pada produk Anda untuk lacak status service — tanpa akun.') }}</p>
     </main>
 
     <script>
