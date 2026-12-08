@@ -2,6 +2,8 @@
 
 use App\Livewire\Admin\ClaimIndex;
 use App\Livewire\Admin\ClaimShow;
+use App\Livewire\Admin\CustomerIndex;
+use App\Livewire\Admin\CustomerShow;
 use App\Livewire\Admin\ProductForm;
 use App\Livewire\Admin\ServiceHistory;
 use App\Livewire\Admin\ServiceIndex;
@@ -36,6 +38,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     Route::livewire('claims', ClaimIndex::class)->name('claims.index');
     Route::livewire('claims/{claim}', ClaimShow::class)->name('claims.show');
+
+    Route::livewire('customers', CustomerIndex::class)->name('customers.index');
+    Route::livewire('customers/{customer}', CustomerShow::class)->name('customers.show');
 
     Route::livewire('products', ProductIndex::class)->name('products.index');
     Route::livewire('products/create', ProductForm::class)->name('products.create');

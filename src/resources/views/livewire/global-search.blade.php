@@ -11,7 +11,7 @@
             <div wire:loading wire:target="query" class="px-4 py-3 text-body-sm text-on-surface-variant">{{ __('Mencari…') }}</div>
 
             <div wire:loading.remove wire:target="query">
-                @if ($products->isEmpty() && $claims->isEmpty() && $services->isEmpty())
+                @if ($products->isEmpty() && $customers->isEmpty() && $claims->isEmpty() && $services->isEmpty())
                     <p class="px-4 py-3 text-body-sm text-on-surface-variant">{{ __('Tidak ada hasil untuk ":q".', ['q' => trim($query)]) }}</p>
                 @endif
 
@@ -23,6 +23,19 @@
                             <span class="min-w-0">
                                 <span class="block truncate font-semibold">{{ $product->name }}</span>
                                 <span class="block text-body-sm text-on-surface-variant">{{ $product->code }} @if ($product->brand) · {{ $product->brand }} @endif</span>
+                            </span>
+                        </a>
+                    @endforeach
+                @endif
+
+                @if ($customers->isNotEmpty())
+                    <p class="px-4 pb-1 pt-3 text-label-md font-semibold uppercase tracking-wide text-on-surface-variant">{{ __('Customer') }}</p>
+                    @foreach ($customers as $customer)
+                        <a href="{{ route('admin.customers.show', $customer) }}" wire:navigate class="flex items-center gap-3 px-4 py-2 hover:bg-surface-elevated">
+                            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">person</span>
+                            <span class="min-w-0">
+                                <span class="block truncate font-semibold">{{ $customer->name }}</span>
+                                <span class="block text-body-sm text-on-surface-variant">{{ $customer->phone }}</span>
                             </span>
                         </a>
                     @endforeach

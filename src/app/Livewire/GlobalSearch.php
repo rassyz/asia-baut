@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\ServiceClaim;
@@ -20,6 +21,7 @@ class GlobalSearch extends Component
         $isAdmin = $user?->isAdmin() ?? false;
 
         $products = collect();
+        $customers = collect();
         $claims = collect();
         $services = collect();
 
@@ -30,6 +32,13 @@ class GlobalSearch extends Component
                 $products = Product::query()
                     ->where('name', 'ilike', $like)
                     ->orWhere('code', 'ilike', $like)
+                    ->orderBy('name')
+                    ->limit(5)
+                    ->get();
+
+                $customers = Customer::query()
+                    ->where('name', 'ilike', $like)
+                    ->orWhere('phone', 'ilike', $like)
                     ->orderBy('name')
                     ->limit(5)
                     ->get();
@@ -59,6 +68,7 @@ class GlobalSearch extends Component
 
         return view('livewire.global-search', [
             'products' => $products,
+            'customers' => $customers,
             'claims' => $claims,
             'services' => $services,
             'isAdmin' => $isAdmin,

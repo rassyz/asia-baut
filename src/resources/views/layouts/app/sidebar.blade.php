@@ -18,6 +18,7 @@
             if ($isAdmin) {
                 $navItems[] = ['icon' => 'inventory_2', 'label' => __('Produk'), 'href' => route('admin.products.index'), 'active' => request()->routeIs('admin.products.*')];
                 $navItems[] = ['icon' => 'verified_user', 'label' => __('Klaim'), 'href' => route('admin.claims.index'), 'active' => request()->routeIs('admin.claims.*')];
+                $navItems[] = ['icon' => 'group', 'label' => __('Customer'), 'href' => route('admin.customers.index'), 'active' => request()->routeIs('admin.customers.*')];
                 $navItems[] = ['icon' => 'format_list_numbered', 'label' => __('Antrean'), 'href' => route('admin.services.index'), 'active' => request()->routeIs('admin.services.*')];
                 $navItems[] = ['icon' => 'history', 'label' => __('Riwayat'), 'href' => route('admin.history'), 'active' => request()->routeIs('admin.history')];
             } else {
@@ -50,6 +51,9 @@
                 } elseif (request()->routeIs('admin.claims.*')) {
                     $seg = [__('Klaim'), route('admin.claims.index')];
                     $sub = request()->routeIs('admin.claims.show') ? __('Detail Klaim') : null;
+                } elseif (request()->routeIs('admin.customers.*')) {
+                    $seg = [__('Customer'), route('admin.customers.index')];
+                    $sub = request()->routeIs('admin.customers.show') ? __('Detail Customer') : null;
                 } elseif (request()->routeIs('admin.services.*')) {
                     $seg = [__('Antrean Service FCFS'), route('admin.services.index')];
                     $sub = request()->routeIs('admin.services.show') ? __('Detail Service') : null;
