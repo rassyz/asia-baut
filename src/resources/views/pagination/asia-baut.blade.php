@@ -11,9 +11,9 @@
             </button>
         @endif
 
-        {{-- Nomor halaman: jendela ringkas — maksimal 7 halaman tampil semua;
-             lebih dari itu tampil 3 nomor awal, halaman aktif (bila di tengah),
-             dan nomor terakhir, dipisah "..." --}}
+        {{-- Nomor halaman: jendela geser — maksimal 7 halaman tampil semua;
+             lebih dari itu tampil halaman pertama, 3 nomor mengikuti posisi
+             halaman aktif, dan halaman terakhir, dipisah "..." --}}
         @php
             $lastPage = $paginator->lastPage();
             $currentPage = $paginator->currentPage();
@@ -21,12 +21,15 @@
             if ($lastPage <= 7) {
                 $windowPages = range(1, $lastPage);
             } else {
-                $windowPages = [1, 2, 3];
-                if ($currentPage > 3 && $currentPage < $lastPage) {
-                    $windowPages[] = $currentPage;
-                }
-                $windowPages[] = $lastPage;
-                $windowPages = array_values(array_unique($windowPages));
+                // Jendela geser 3 nomor mengikuti halaman aktif: di awal tampil
+                // 1 2 3 ... terakhir; di akhir tampil 1 ... (terakhir-2) terakhir;
+                // di tengah tampil 1 ... (aktif-1) aktif (aktif+1) ... terakhir.
+                $start = max(1, min($currentPage - 1, $lastPage - 2));
+                $windowPages = array_values(array_unique(array_merge(
+                    [1],
+                    [$start, $start + 1, $start + 2],
+                    [$lastPage]
+                )));
                 sort($windowPages);
             }
 
