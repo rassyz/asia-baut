@@ -26,6 +26,7 @@ class ProductPage extends Component
     public function render(QrCodeService $qr)
     {
         $services = $this->product->services()
+            ->with('claim')
             ->latest('created_at')
             ->get();
 

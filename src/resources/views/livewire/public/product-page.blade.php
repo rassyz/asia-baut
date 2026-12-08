@@ -158,9 +158,9 @@
                 <div class="mt-3 flex flex-col gap-3">
                     @foreach ($services as $service)
                         <div class="inset flex items-center gap-3 px-4 py-3">
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <p class="tnum text-label-sm text-on-surface-variant">{{ $service->created_at->format('d M Y') }}</p>
-                                <p class="text-body-md">{{ $service->queue_number ? __('Antrean :n', ['n' => str_pad($service->queue_number, 3, '0', STR_PAD_LEFT)]) : __('Belum masuk antrean') }}</p>
+                                <p class="mt-0.5 line-clamp-2 text-body-md">{{ $service->claim?->issue_description ?? __('Tidak ada catatan keluhan') }}</p>
                             </div>
                             <span class="badge ml-auto {{ match($service->status->value) { 'progress' => 'badge-progress', 'on_hold' => 'badge-onhold', 'done' => 'badge-done', 'picked' => 'badge-picked', default => 'badge-waiting' } }}"><span class="dot"></span>{{ $service->status->label() }}</span>
                         </div>
