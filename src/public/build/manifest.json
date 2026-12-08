@@ -28,7 +28,7 @@
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D5aR880V.css",
+    "file": "assets/app-DDnKn7DW.css",
     "name": "app",
     "names": [
       "app.css"
@@ -43,7 +43,7 @@
       "assets/inter-6-CBcvBZtf.woff2",
       "assets/inter-3-DO1Apj_S.woff2",
       "assets/inter-1-Dx4kXJAl.woff2",
-      "assets/material-symbols-BBWlJOS9.woff2"
+      "assets/material-symbols-Dzg_-t-x.woff2"
     ]
   },
   "resources/css/assets/inter-0.woff2": {
@@ -75,7 +75,7 @@
     "src": "resources/css/assets/inter-6.woff2"
   },
   "resources/css/assets/material-symbols.woff2": {
-    "file": "assets/material-symbols-BBWlJOS9.woff2",
+    "file": "assets/material-symbols-Dzg_-t-x.woff2",
     "src": "resources/css/assets/material-symbols.woff2"
   },
   "resources/js/app.js": {
