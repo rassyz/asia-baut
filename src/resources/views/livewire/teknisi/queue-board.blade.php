@@ -19,7 +19,6 @@
     </div>
 
     <x-flash-toast />
-    <x-flash-toast type="error" />
 
     <section class="card mt-6 p-5" aria-label="{{ __('Scan QR produk') }}">
         <h2 class="flex items-center gap-2 text-title-sm font-semibold"><span class="material-symbols-outlined text-[20px] text-amber" aria-hidden="true">qr_code_scanner</span>{{ __('Scan QR Produk') }}</h2>

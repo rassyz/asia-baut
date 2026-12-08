@@ -13,17 +13,31 @@
             $initials = $user->initials();
 
             $navItems = [
-                ['icon' => 'dashboard', 'label' => __('Dashboard'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
+                ['key' => 'dashboard', 'icon' => 'dashboard', 'label' => __('Dashboard'), 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
             ];
             if ($isAdmin) {
-                $navItems[] = ['icon' => 'inventory_2', 'label' => __('Produk'), 'href' => route('admin.products.index'), 'active' => request()->routeIs('admin.products.*')];
-                $navItems[] = ['icon' => 'verified_user', 'label' => __('Klaim'), 'href' => route('admin.claims.index'), 'active' => request()->routeIs('admin.claims.*')];
-                $navItems[] = ['icon' => 'group', 'label' => __('Customer'), 'href' => route('admin.customers.index'), 'active' => request()->routeIs('admin.customers.*')];
-                $navItems[] = ['icon' => 'format_list_numbered', 'label' => __('Antrean'), 'href' => route('admin.services.index'), 'active' => request()->routeIs('admin.services.*')];
-                $navItems[] = ['icon' => 'history', 'label' => __('Riwayat'), 'href' => route('admin.history'), 'active' => request()->routeIs('admin.history')];
+                $navItems[] = ['key' => 'products', 'icon' => 'inventory_2', 'label' => __('Produk'), 'href' => route('admin.products.index'), 'active' => request()->routeIs('admin.products.*')];
+                $navItems[] = ['key' => 'claims', 'icon' => 'verified_user', 'label' => __('Klaim'), 'href' => route('admin.claims.index'), 'active' => request()->routeIs('admin.claims.*')];
+                $navItems[] = ['key' => 'customers', 'icon' => 'group', 'label' => __('Customer'), 'href' => route('admin.customers.index'), 'active' => request()->routeIs('admin.customers.*')];
+                $navItems[] = ['key' => 'staf', 'icon' => 'manage_accounts', 'label' => __('Staf'), 'href' => route('admin.staf.index'), 'active' => request()->routeIs('admin.staf.*')];
+                $navItems[] = ['key' => 'services', 'icon' => 'format_list_numbered', 'label' => __('Antrean'), 'href' => route('admin.services.index'), 'active' => request()->routeIs('admin.services.*')];
+                $navItems[] = ['key' => 'history', 'icon' => 'history', 'label' => __('Riwayat'), 'href' => route('admin.history'), 'active' => request()->routeIs('admin.history')];
             } else {
-                $navItems[] = ['icon' => 'format_list_numbered', 'label' => __('Antrean Saya'), 'href' => route('teknisi.queue'), 'active' => request()->routeIs('teknisi.*')];
+                $navItems[] = ['key' => 'queue', 'icon' => 'format_list_numbered', 'label' => __('Antrean Saya'), 'href' => route('teknisi.queue'), 'active' => request()->routeIs('teknisi.*')];
             }
+
+            // Bottom bar mobile: maksimal 4 slot. Admin menampilkan 3 menu utama
+            // (Dashboard, Klaim, Antrean) + tombol Menu berisi sisanya.
+            if ($isAdmin) {
+                $primaryKeys = ['dashboard', 'claims', 'services'];
+                $byKey = collect($navItems)->keyBy('key');
+                $bottomPrimary = collect($primaryKeys)->map(fn ($k) => $byKey->get($k))->filter()->values()->all();
+                $bottomRest = collect($navItems)->reject(fn ($i) => in_array($i['key'], $primaryKeys, true))->values()->all();
+            } else {
+                $bottomPrimary = $navItems;
+                $bottomRest = [];
+            }
+            $restActive = collect($bottomRest)->contains('active', true);
 
             $nextQueue = null;
             if (! $isAdmin) {
@@ -54,6 +68,13 @@
                 } elseif (request()->routeIs('admin.customers.*')) {
                     $seg = [__('Customer'), route('admin.customers.index')];
                     $sub = request()->routeIs('admin.customers.show') ? __('Detail Customer') : null;
+                } elseif (request()->routeIs('admin.staf.*')) {
+                    $seg = [__('Staf'), route('admin.staf.index')];
+                    $sub = match (true) {
+                        request()->routeIs('admin.staf.create') => __('Tambah Staf'),
+                        request()->routeIs('admin.staf.edit') => __('Ubah Staf'),
+                        default => null,
+                    };
                 } elseif (request()->routeIs('admin.services.*')) {
                     $seg = [__('Antrean Service FCFS'), route('admin.services.index')];
                     $sub = request()->routeIs('admin.services.show') ? __('Detail Service') : null;
@@ -217,15 +238,46 @@
             </div>
         </div>
 
-        {{-- ===== Bottom navbar mobile ===== --}}
-        <nav class="bottom-nav" aria-label="{{ __('Navigasi utama') }}">
-            @foreach ($navItems as $item)
-                <a href="{{ $item['href'] }}" wire:navigate class="bottom-nav-link{{ $item['active'] ? ' bottom-nav-active' : '' }}" @if ($item['active']) aria-current="page" @endif>
-                    <span class="material-symbols-outlined{{ $item['active'] ? ' fill' : '' }}" aria-hidden="true">{{ $item['icon'] }}</span>
-                    <span>{{ $item['label'] }}</span>
-                </a>
-            @endforeach
-        </nav>
+        {{-- ===== Bottom navbar mobile: 3 menu utama + Menu ===== --}}
+        <div x-data="{ menuOpen: false }">
+            <nav class="bottom-nav" aria-label="{{ __('Navigasi utama') }}">
+                @foreach ($bottomPrimary as $item)
+                    <a href="{{ $item['href'] }}" wire:navigate class="bottom-nav-link{{ $item['active'] ? ' bottom-nav-active' : '' }}" @if ($item['active']) aria-current="page" @endif>
+                        <span class="material-symbols-outlined{{ $item['active'] ? ' fill' : '' }}" aria-hidden="true">{{ $item['icon'] }}</span>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+                @if (! empty($bottomRest))
+                    <button type="button" @click="menuOpen = true" class="bottom-nav-link{{ $restActive ? ' bottom-nav-active' : '' }}" aria-haspopup="dialog">
+                        <span class="material-symbols-outlined{{ $restActive ? ' fill' : '' }}" aria-hidden="true">apps</span>
+                        <span>{{ __('Menu') }}</span>
+                    </button>
+                @endif
+            </nav>
+
+            @if (! empty($bottomRest))
+                <div x-show="menuOpen" style="display: none" @keydown.escape.window="menuOpen = false" class="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu navigasi') }}">
+                    <div @click="menuOpen = false" class="absolute inset-0 bg-black/60"></div>
+                    <div class="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-outline-variant bg-surface-sidebar p-4 pb-6 shadow-2xl">
+                        <div class="mb-2 flex items-center justify-between px-1">
+                            <p class="text-title-sm font-bold">{{ __('Menu Lainnya') }}</p>
+                            <button type="button" @click="menuOpen = false" aria-label="{{ __('Tutup menu') }}" class="flex size-9 items-center justify-center rounded-full text-on-surface-variant transition hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col">
+                            @foreach ($bottomRest as $item)
+                                <a href="{{ $item['href'] }}" wire:navigate @click="menuOpen = false" class="flex items-center gap-3 rounded-2xl px-3 py-3 {{ $item['active'] ? 'bg-surface-elevated font-bold text-primary-bright' : 'font-medium' }}">
+                                    <span class="material-symbols-outlined{{ $item['active'] ? ' fill' : '' }} text-[22px]" aria-hidden="true">{{ $item['icon'] }}</span>
+                                    <span class="text-body-md">{{ $item['label'] }}</span>
+                                    @if ($item['active']) <span class="ml-auto text-label-md">{{ __('Sedang dibuka') }}</span> @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </div>
 
         @persist('toast')
             <flux:toast.group>

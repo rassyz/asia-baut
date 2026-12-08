@@ -3,14 +3,17 @@
 namespace App\Providers;
 
 /* @chisel-registration */
+
 use App\Actions\Fortify\CreateNewUser;
 /* @end-chisel-registration */
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 /* @chisel-password-confirmation */
 use Illuminate\Auth\Middleware\RequirePassword;
 /* @end-chisel-password-confirmation */
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -36,6 +39,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
         /* @chisel-password-confirmation */
@@ -67,25 +71,42 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
+     * Akun yang dinonaktifkan Admin (is_active = false) tidak dapat login,
+     * walaupun kata sandinya benar.
+     */
+    private function configureAuthentication(): void
+    {
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->input(Fortify::username()))->first();
+
+            if ($user && $user->is_active && Hash::check($request->password, $user->password)) {
+                return $user;
+            }
+
+            return null;
+        });
+    }
+
+    /**
      * Configure Fortify views.
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn () => view('pages::auth.login'));
+        Fortify::loginView(fn() => view('pages::auth.login'));
         /* @chisel-email-verification */
-        Fortify::verifyEmailView(fn () => view('pages::auth.verify-email'));
+        Fortify::verifyEmailView(fn() => view('pages::auth.verify-email'));
         /* @end-chisel-email-verification */
         /* @chisel-2fa */
-        Fortify::twoFactorChallengeView(fn () => view('pages::auth.two-factor-challenge'));
+        Fortify::twoFactorChallengeView(fn() => view('pages::auth.two-factor-challenge'));
         /* @end-chisel-2fa */
         /* @chisel-password-confirmation */
-        Fortify::confirmPasswordView(fn () => view('pages::auth.confirm-password'));
+        Fortify::confirmPasswordView(fn() => view('pages::auth.confirm-password'));
         /* @end-chisel-password-confirmation */
         /* @chisel-registration */
-        Fortify::registerView(fn () => view('pages::auth.register'));
+        Fortify::registerView(fn() => view('pages::auth.register'));
         /* @end-chisel-registration */
-        Fortify::resetPasswordView(fn () => view('pages::auth.reset-password'));
-        Fortify::requestPasswordResetLinkView(fn () => view('pages::auth.forgot-password'));
+        Fortify::resetPasswordView(fn() => view('pages::auth.reset-password'));
+        Fortify::requestPasswordResetLinkView(fn() => view('pages::auth.forgot-password'));
     }
 
     /**
@@ -98,7 +119,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())) . '|' . $request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
@@ -108,7 +129,7 @@ class FortifyServiceProvider extends ServiceProvider
             $credentialId = $request->input('credential.id');
 
             return Limit::perMinute(10)->by(
-                ($credentialId ?: $request->session()->getId()).'|'.$request->ip(),
+                ($credentialId ?: $request->session()->getId()) . '|' . $request->ip(),
             );
         });
         /* @end-chisel-passkeys */

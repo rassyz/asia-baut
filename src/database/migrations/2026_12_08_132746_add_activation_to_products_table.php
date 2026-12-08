@@ -7,13 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Aktivasi QR: QR dibuat saat produk didaftarkan (stok), tetapi
-     * baru AKTIF saat produk pertama kali dibeli customer. Tanggal
-     * pembelian pun baru diketahui saat aktivasi, jadi kolomnya
-     * dibuat nullable. Produk lama yang sudah terdaftar dianggap
-     * sudah aktif (di bawah alur lama mereka memang sudah terjual).
-     */
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {

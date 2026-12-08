@@ -11,21 +11,40 @@
             </button>
         @endif
 
-        {{-- Nomor halaman --}}
-        @foreach ($elements as $element)
-            @if (is_string($element))
-                <span aria-disabled="true" class="flex size-9 items-center justify-center text-on-surface-variant">{{ $element }}</span>
+        {{-- Nomor halaman: jendela ringkas — maksimal 7 halaman tampil semua;
+             lebih dari itu tampil 3 nomor awal, halaman aktif (bila di tengah),
+             dan nomor terakhir, dipisah "..." --}}
+        @php
+            $lastPage = $paginator->lastPage();
+            $currentPage = $paginator->currentPage();
+
+            if ($lastPage <= 7) {
+                $windowPages = range(1, $lastPage);
+            } else {
+                $windowPages = [1, 2, 3];
+                if ($currentPage > 3 && $currentPage < $lastPage) {
+                    $windowPages[] = $currentPage;
+                }
+                $windowPages[] = $lastPage;
+                $windowPages = array_values(array_unique($windowPages));
+                sort($windowPages);
+            }
+
+            $prevWindowPage = null;
+        @endphp
+
+        @foreach ($windowPages as $page)
+            @if ($prevWindowPage !== null && $page - $prevWindowPage > 1)
+                <span aria-disabled="true" class="flex size-9 items-center justify-center text-on-surface-variant">...</span>
             @endif
 
-            @if (is_array($element))
-                @foreach ($element as $page => $url)
-                    @if ($page == $paginator->currentPage())
-                        <span aria-current="page" class="flex size-9 items-center justify-center rounded-full border border-primary bg-primary text-body-sm font-semibold text-white">{{ $page }}</span>
-                    @else
-                        <button type="button" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}" class="flex size-9 items-center justify-center rounded-full border border-outline-variant bg-surface-elevated text-body-sm font-medium text-on-surface-variant transition hover:border-primary hover:text-on-surface">{{ $page }}</button>
-                    @endif
-                @endforeach
+            @if ($page == $currentPage)
+                <span aria-current="page" class="flex size-9 items-center justify-center rounded-full border border-primary bg-primary text-body-sm font-semibold text-white">{{ $page }}</span>
+            @else
+                <button type="button" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" aria-label="{{ __('Ke halaman :page', ['page' => $page]) }}" class="flex size-9 items-center justify-center rounded-full border border-outline-variant bg-surface-elevated text-body-sm font-medium text-on-surface-variant transition hover:border-primary hover:text-on-surface">{{ $page }}</button>
             @endif
+
+            @php $prevWindowPage = $page; @endphp
         @endforeach
 
         {{-- Tombol berikutnya --}}
