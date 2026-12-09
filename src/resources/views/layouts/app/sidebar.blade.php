@@ -111,6 +111,9 @@
                         <a href="{{ $item['href'] }}" wire:navigate class="nav-link{{ $item['active'] ? ' nav-active' : '' }}" @if ($item['active']) aria-current="page" @endif>
                             <span class="material-symbols-outlined{{ $item['active'] ? ' fill' : '' }} text-[20px]" aria-hidden="true">{{ $item['icon'] }}</span>
                             <span>{{ $item['label'] }}</span>
+                            @if ($item['key'] === 'claims')
+                                <livewire:pending-claim-badge variant="pill" />
+                            @endif
                         </a>
                     @endforeach
                 </nav>
@@ -243,7 +246,12 @@
             <nav class="bottom-nav" aria-label="{{ __('Navigasi utama') }}">
                 @foreach ($bottomPrimary as $item)
                     <a href="{{ $item['href'] }}" wire:navigate class="bottom-nav-link{{ $item['active'] ? ' bottom-nav-active' : '' }}" @if ($item['active']) aria-current="page" @endif>
-                        <span class="material-symbols-outlined{{ $item['active'] ? ' fill' : '' }}" aria-hidden="true">{{ $item['icon'] }}</span>
+                        <span class="relative inline-flex">
+                            <span class="material-symbols-outlined{{ $item['active'] ? ' fill' : '' }}" aria-hidden="true">{{ $item['icon'] }}</span>
+                            @if ($item['key'] === 'claims')
+                                <livewire:pending-claim-badge variant="overlay" />
+                            @endif
+                        </span>
                         <span>{{ $item['label'] }}</span>
                     </a>
                 @endforeach
